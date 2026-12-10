@@ -72,6 +72,9 @@ Priorité actuelle : le serveur. Le matériel est en pause.
 
 ## Fait
 
+- panneau admin : anneaux affichés en cercle (LED aux demi-heures d'une horloge), avec au centre une
+  flèche cliquable qui montre le sens de rotation et l'inverse ; le jeu envoie le sens des anneaux
+  (champ `rings` de l'état, message `ring_rotation`) (décembre 2026)
 - le niveau 2 (téléporteur) ne plante plus : le lemming téléporté est traité comme un agent (décembre 2026)
 - lancer un niveau choisi et changer la rotation depuis la page : boutons Load level et Rotation,
   le jeu lit leurs arguments nommés (décembre 2026)

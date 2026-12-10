@@ -33,6 +33,11 @@ class VueEngine {
             let element = json.agents[elem];
             this.parse_element(element);
         }
+        // Sens de rotation des anneaux du niveau
+        for (let ring of json.rings || [])
+        {
+            this.grid.set_ring_rotation(ring.row, ring.col, ring.clockwise);
+        }
     }
 
     parse_modified_cells(cells) {
@@ -66,6 +71,9 @@ class VueEngine {
                 break;
             case "move":
                 this.move_agent(json);
+                break;
+            case "ring_rotation":
+                this.grid.set_ring_rotation(json.row, json.col, json.clockwise);
                 break;
         }
     }

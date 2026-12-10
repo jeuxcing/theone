@@ -55,28 +55,98 @@ class VerticalLedStrip {
     }
 } 
 
+class RotationArrow {
+    // Fleche circulaire au centre d'un anneau : montre le sens de rotation et sert de bouton
+    constructor(button){
+        this.button = button;
+        button.classList.add("rotation_arrow");
+        button.type = "button";
+        button.appendChild(RotationArrow.draw_clockwise_arrow());
+        this.set_unknown();
+    }
+
+    static draw_clockwise_arrow(){
+        // Arc de cercle parcouru dans le sens des aiguilles d'une montre, termine par une pointe.
+        // Angles en degres, comptes depuis midi dans le sens des aiguilles d'une montre.
+        let center = 12, radius = 7, start = 200, end = 120;
+        let point = (angle, r) => {
+            let a = angle * Math.PI / 180;
+            return [center + r * Math.sin(a), center - r * Math.cos(a)];
+        };
+        let [x0, y0] = point(start, radius);
+        let [x1, y1] = point(end, radius);
+        // Pointe : un triangle a cheval sur le cercle, pointe vers la suite du parcours
+        let a = end * Math.PI / 180;
+        let tangent = [Math.cos(a), Math.sin(a)];
+        let normal = [Math.sin(a), -Math.cos(a)];
+        let tip = [x1 + 4 * tangent[0], y1 + 4 * tangent[1]];
+        let side1 = [x1 + 3.5 * normal[0], y1 + 3.5 * normal[1]];
+        let side2 = [x1 - 3.5 * normal[0], y1 - 3.5 * normal[1]];
+
+        let ns = "http://www.w3.org/2000/svg";
+        let svg = document.createElementNS(ns, "svg");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        let arc = document.createElementNS(ns, "path");
+        arc.setAttribute("d", "M " + x0 + " " + y0 + " A " + radius + " " + radius + " 0 1 1 " + x1 + " " + y1);
+        arc.classList.add("arrow_arc");
+        let head = document.createElementNS(ns, "polygon");
+        head.setAttribute("points", [tip, side1, side2].map(p => p.join(",")).join(" "));
+        head.classList.add("arrow_head");
+        svg.appendChild(arc);
+        svg.appendChild(head);
+        return svg;
+    }
+
+    set_clockwise(clockwise){
+        this.button.disabled = false;
+        this.button.classList.remove("unknown");
+        this.button.classList.toggle("counterclockwise", !clockwise);
+        this.button.title = clockwise
+            ? "Sens des aiguilles d'une montre (cliquer pour inverser)"
+            : "Sens inverse des aiguilles d'une montre (cliquer pour inverser)";
+    }
+
+    set_unknown(){
+        // Sens pas encore recu du jeu, ou anneau hors du niveau en cours
+        this.button.disabled = true;
+        this.button.classList.add("unknown");
+        this.button.classList.remove("counterclockwise");
+        this.button.title = "Sens de rotation inconnu";
+    }
+
+    on_click(callback){
+        this.button.addEventListener("click", callback);
+    }
+}
+
 class RingLedStrip {
-    constructor(div){
+    constructor(div, row, col){
         this.div = div;
+        this.row = row;
+        this.col = col;
         div.classList.add("ring_ledstrip");
         div.classList.add("ledstrip");
-        let tds = "<tr>"+("<td></td>".repeat(5)) + "</tr>";
-        this.div.innerHTML = "<table>" + tds.repeat(5) + "</table>";
-        let table = div.children[0].children[0];
 
-        // Setup the leds : sens des aiguilles d'une montre, la led 0 juste apres midi
-        // (meme numerotation que le moteur, voir docs/levels-format.md)
-        let coordinates = [
-            [0, 3], [0, 4], [1, 4],
-            [3, 4], [4, 4], [4, 3],
-            [4, 1], [4, 0], [3, 0],
-            [1, 0], [0, 0], [0, 1]
-        ];
-        
-        // Create leds
-        this.leds = coordinates.map((coords) => {
-            return new Led(table.children[coords[0]].children[coords[1]]);
-        });
+        // Les leds sont placees comme les heures d'une horloge, decalees d'une demi-heure :
+        // la led 0 est a midi et demi, puis on tourne dans le sens des aiguilles d'une montre
+        // (meme numerotation que le moteur, voir docs/levels-format.md).
+        // Les segments se branchent donc entre deux leds, a 12h, 3h, 6h et 9h.
+        this.leds = [];
+        for (let i=0 ; i<12 ; i++){
+            let led_div = document.createElement("div");
+            led_div.style.setProperty("--angle", ((i + 0.5) * 30) + "deg");
+            this.div.appendChild(led_div);
+            this.leds.push(new Led(led_div));
+        }
+
+        // Au centre, la fleche du sens de rotation
+        let button = document.createElement("button");
+        this.div.appendChild(button);
+        this.arrow = new RotationArrow(button);
+    }
+
+    set_clockwise(clockwise){
+        this.arrow.set_clockwise(clockwise);
     }
 }
 
@@ -124,13 +194,16 @@ class Grid{
             }
         }
 
-        // Creation des leds à toutes les intersections
+        // Creation des anneaux à toutes les intersections
+        this.rings = [];
         for (let row=0 ; row<size*2-1 ; row+=2){
             for (let col=0 ; col<size*2-1 ; col+=2){
                 let td = this.table.children[row].children[col];
                 let ring_div = document.createElement("div");
-                td.appendChild(ring_div);    
-                this.ledStrips[row][col] = new RingLedStrip(ring_div);
+                td.appendChild(ring_div);
+                let ring = new RingLedStrip(ring_div, row/2, col/2);
+                this.ledStrips[row][col] = ring;
+                this.rings.push(ring);
             }
         }
     }
@@ -174,12 +247,18 @@ class Grid{
     turnoff(row, col, type, offset){
         this.get_led(row, col, type, offset).turnoff();
     }
-    
+
+    set_ring_rotation(row, col, clockwise){
+        this.get_ring(row, col).set_clockwise(clockwise);
+    }
+
     reset(){
         for (let row=0 ; row<this.ledStrips.length ; row++)
             for (let col=0 ; col<this.ledStrips[row].length ; col++)
                 if (this.ledStrips[row][col])
                     this.ledStrips[row][col].leds.forEach(led => led.turnoff());
+        // Le sens des anneaux sera renvoye par le jeu avec l'etat du niveau
+        this.rings.forEach(ring => ring.arrow.set_unknown());
     }
    
 }

@@ -47,10 +47,9 @@ class Controller {
         };
 
         let rotation = () => {
-            console.log("Not implemented yet");
             let row = parseInt(that.row.value);
             let col = parseInt(that.col.value);
-            fetch("gamemsg?rotation&row="+row+"&"+"col="+col);
+            that.rotate_ring(row, col);
         };
 
         let load_lvl = () => {
@@ -63,6 +62,15 @@ class Controller {
         this.pause_btn.addEventListener("click", pause);
         this.reset_btn.addEventListener("click", reset);
         this.rotation_btn.addEventListener("click", rotation);
-        this.lvl_btn.addEventListener("click", load_lvl);    
+        this.lvl_btn.addEventListener("click", load_lvl);
+
+        // Fleche au centre de chaque anneau : inverse son sens de rotation
+        for (let ring of this.grid.rings)
+            ring.arrow.on_click(() => that.rotate_ring(ring.row, ring.col));
+    }
+
+    rotate_ring(row, col) {
+        // La fleche change quand le jeu confirme le nouveau sens (message ring_rotation)
+        fetch("gamemsg?rotation&row="+row+"&col="+col);
     }
 }

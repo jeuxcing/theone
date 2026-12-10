@@ -11,17 +11,11 @@ table
     margin: 0px;
 }
 
-.ring_ledstrip tr{
+/* Cases de la grille : segments centres sur les anneaux */
+.grid td {
     padding: 0px;
-    margin: 0px;
-}
-
-.ring_ledstrip td {
-    display: inline-block;
-    padding: 0px;
-    margin: 0px;
-    min-width: 8px;
-    min-height: 8px;
+    text-align: center;
+    vertical-align: middle;
 }
 
 .led {
@@ -33,15 +27,78 @@ table
     margin: 1px;
 }
 
-.ring_ledstrip *
-{
-    margin: 0px;
-    padding: 0px;
+/* Anneau : 12 leds sur un cercle, comme les heures d'une horloge decalees d'une demi-heure.
+   Chaque led part du centre, tourne de son angle (--angle, fixe par grid.js) puis s'eloigne
+   du centre de --ring-radius. */
+.ring_ledstrip {
+    --ring-size: 64px;
+    --ring-radius: 23px;
+    position: relative;
+    width: var(--ring-size);
+    height: var(--ring-size);
+    border-radius: 50%;
+    vertical-align: middle;
 }
 
-.ring_ledstrip .led
-{
-    display: inline-block;
+.ring_ledstrip .led {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    margin: 0px;
+    transform: translate(-50%, -50%) rotate(var(--angle)) translateY(calc(-1 * var(--ring-radius)));
+}
+
+/* Fleche du sens de rotation, au centre de l'anneau : bouton qui inverse le sens */
+.rotation_arrow {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 30px;
+    height: 30px;
+    padding: 0px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: #333;
+    cursor: pointer;
+}
+
+.rotation_arrow svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.rotation_arrow .arrow_arc {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+}
+
+.rotation_arrow .arrow_head {
+    fill: currentColor;
+}
+
+/* Sens inverse des aiguilles d'une montre : la meme fleche, vue dans un miroir */
+.rotation_arrow.counterclockwise svg {
+    transform: scaleX(-1);
+}
+
+.rotation_arrow:hover:not(:disabled) {
+    color: #000;
+    background-color: rgba(255, 255, 255, 0.6);
+}
+
+.rotation_arrow:focus-visible {
+    outline: 2px solid #0050c8;
+}
+
+/* Sens inconnu (pas encore recu, ou anneau hors du niveau) : fleche effacee, pas cliquable */
+.rotation_arrow.unknown {
+    color: #999;
+    opacity: 0.4;
+    cursor: default;
 }
 
 .horizontal_ledstrip .led
