@@ -50,6 +50,15 @@ class VueEngine {
         }
     }
 
+    static color(item) {
+        // Nom de la couleur d'un element ou d'un agent dans color_map (grid.js) ;
+        // un generateur vide est inactif : il a sa propre couleur, plus sombre
+        let color = item.type.toLowerCase();
+        if (item.active === false)
+            color += "_inactive";
+        return color;
+    }
+
     parse_modified_cells(cells) {
         for (let cell of cells)
         {
@@ -57,7 +66,11 @@ class VueEngine {
             this.grid.turnoff(cell.row, cell.col, cell.segtype, cell.offset);
             // Puis on dessine son contenu, elements d'abord, agents ensuite (par-dessus)
             for (let item of cell.content)
-                this.grid.set_color(cell.row, cell.col, cell.segtype, cell.offset, item.type.toLowerCase());
+            {
+                this.grid.set_color(cell.row, cell.col, cell.segtype, cell.offset, VueEngine.color(item));
+                if (item.type === "Generator")
+                    this.parse_generator(item, cell);
+            }
         }
     }
 
@@ -66,9 +79,17 @@ class VueEngine {
         let col = element.coords.col;
         let segtype = element.coords.segtype;
         let offset = element.coords.offset;
-        let color = element.type.toLowerCase();
+        let color = VueEngine.color(element);
 
         this.grid.set_color(row, col, segtype, offset, color);
+        if (element.type === "Generator")
+            this.parse_generator(element, element.coords);
+    }
+
+    parse_generator(generator, coords) {
+        // coords : celles de l'agent dans l'etat complet, ou celles de la case dans une fin de tour
+        this.grid.set_generator(generator.id, coords.row, coords.col, coords.segtype, coords.offset,
+                                generator.direction, generator.active);
     }
 
     parse_ring(ring) {
@@ -102,7 +123,7 @@ class VueEngine {
         // TODO
 
         // Ajouter l'agent sur la case suivante
-        this.grid.set_color(agent.coords.row, agent.coords.col, agent.coords.segtype, agent.coords.offset, agent.type.toLowerCase());
+        this.grid.set_color(agent.coords.row, agent.coords.col, agent.coords.segtype, agent.coords.offset, VueEngine.color(agent));
 
         // On enregistre la position de l'agent dans une structure globale
         this.agents[agent.id] = agent;

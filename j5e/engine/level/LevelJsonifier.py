@@ -55,7 +55,7 @@ class LevelJsonifier:
         if isinstance(agent, Lemming):
             res = {'type': 'Lemming'}
         elif isinstance(agent, Generator):
-            res = {'type': 'Generator'}
+            res = {'type': 'Generator', 'active': agent.active, 'direction': agent.dir.name}
 
         # Ajouter l'id de l'agent
         res['id'] = agent.id

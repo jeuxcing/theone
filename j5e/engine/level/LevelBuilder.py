@@ -16,11 +16,15 @@ class LevelBuilder:
         json_level = json.loads(open(json_file_path).read())
         
         mandatory_names = ["grid_size", "geometry", "Exit", "required_to_win"]
-        # optional : "Generator" "Teleporter" "Lemming"
+        # optional : "Generator" "Teleporter" "Lemming" "time_step"
         data = json_to_named_tuple(mandatory_names, json_level)
         
         file_name = path.basename(json_file_path)
         lvl = Level(data.grid_size, file_name)
+        if hasattr(data, "time_step"):
+            if not (isinstance(data.time_step, (int, float)) and data.time_step > 0):
+                raise ValueError(f"time_step doit etre une duree en secondes > 0 : {data.time_step!r}")
+            lvl.time_step = data.time_step
         LevelBuilder.initialize_geomtry(lvl,data.geometry)
         if hasattr(data, "Lemming"):
             LevelBuilder.initialize_lemmings(lvl,data.Lemming)
@@ -52,7 +56,7 @@ class LevelBuilder:
             dir = Direction.__getitem__(data.direction)
             coord = copy_coord(lvl, data.row_coord, data.col_coord, data.seg_type, data.offset)
             
-            lvl.add_agent(Lemming(data.name, coord, dir))
+            lvl.add_agent(Lemming(data.name, coord, dir, read_period(lemming, "period")))
             
 
     def initialize_exits(lvl, exits):
@@ -89,7 +93,15 @@ class LevelBuilder:
             coord = copy_coord(lvl, data.row_coord, data.col_coord, data.seg_type, data.offset)
             num_lemmings = data.lemming_number
 
-            lvl.add_agent(Generator(coord, num_lemmings, dir))
+            lvl.add_agent(Generator(coord, num_lemmings, dir,
+                                    read_period(generator, "period"), read_period(generator, "lemming_period")))
+
+def read_period(dico, name):
+    """Periode facultative d'un agent, en pas de temps (1 par defaut) : un entier >= 1"""
+    period = dico.get(name, 1)
+    if not (isinstance(period, int) and not isinstance(period, bool) and period >= 1):
+        raise ValueError(f"{name} doit etre un nombre entier de pas de temps >= 1 : {period!r}")
+    return period
 
 def copy_coord(lvl, row_coord, col_coord, seg_type, offset):
     seg = lvl.get_segment(Coordinate(row_coord, col_coord, SegType[seg_type]))

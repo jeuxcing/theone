@@ -5,7 +5,7 @@ class Led
     constructor(div){
         this.div = div;
         div.classList.add("led");
-        this.ambient = 0;
+        this.ambient = null;
         this.content = null;
         this.css = undefined;
         this.render();
@@ -29,12 +29,12 @@ class Led
         this.render();
     }
 
-    set_ambient(level)
+    set_ambient(rgb)
     {
-        // level : luminosite du blanc de fond, de 0 (eteint) a 1
-        if (level === this.ambient)
+        // rgb : couleur de fond [r, g, b], ou null pour eteint
+        if (String(rgb) === String(this.ambient))
             return;
-        this.ambient = level;
+        this.ambient = rgb;
         this.render();
     }
 
@@ -43,10 +43,8 @@ class Led
         let css = null;
         if (this.content)
             css = "rgb(" + this.content.join(", ") + ")";
-        else if (this.ambient > 0) {
-            let v = Math.round(255 * this.ambient);
-            css = "rgb(" + v + ", " + v + ", " + v + ")";
-        }
+        else if (this.ambient)
+            css = "rgb(" + this.ambient.join(", ") + ")";
         // On ne touche au DOM que si la couleur change (l'ambiance est redessinee souvent)
         if (css !== this.css) {
             this.css = css;
@@ -217,6 +215,8 @@ class Grid{
 
         // Segments (horizontaux et verticaux), dans l'ordre de creation
         this.segments = [];
+        // Generateurs du niveau, par id : leur position et leur direction de sortie servent a l'eclairage
+        this.generators = new Map();
 
         // Creation des ledstrips horizontaux (1 ligne sur 2)
         for (let row=0 ; row<size*2-1 ; row+=2){
@@ -303,6 +303,12 @@ class Grid{
         this.get_led_strip(row, col, type).set_active(active);
     }
 
+    set_generator(id, row, col, type, offset, direction, active){
+        // step : sens dans lequel sortent les lemmings, en numeros de led (+1 ou -1)
+        let step = (direction === "FORWARD" || direction === "RING_CLOCKWISE") ? 1 : -1;
+        this.generators.set(id, {strip: this.get_led_strip(row, col, type), offset: offset, step: step, active: active});
+    }
+
     reset(){
         // Efface le contenu de toutes les leds. Les segments et anneaux redeviennent inconnus
         // (eteints) : le jeu les renvoie avec l'etat du niveau
@@ -311,6 +317,7 @@ class Grid{
             strip.set_active(false);
         }
         this.rings.forEach(ring => ring.arrow.set_unknown());
+        this.generators.clear();
     }
    
 }
@@ -320,6 +327,7 @@ color_map = {
     "empty": [0, 0, 0],
     "lemming":[0, 220, 0],  // vert, comme les cheveux des lemmings
     "generator":[255,0,255],
+    "generator_inactive":[90, 0, 90],  // generateur vide
     "teleporter":[255,255,0]
 }
 

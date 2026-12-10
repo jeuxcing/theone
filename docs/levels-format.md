@@ -25,11 +25,35 @@ sur un anneau, 0 est juste après midi et on tourne dans le sens des aiguilles d
 | `geometry` | oui | Anneaux et segments inactifs, voir plus bas (`{}` : tout est actif) |
 | `Exit` | oui | Liste des sorties : une position + `required_lemmings` (facultatif) |
 | `required_to_win` | oui | Nombre de lemmings qui doivent atteindre une sortie pour gagner le niveau |
-| `Lemming` | non | Liste des lemmings présents au départ : une position + `name` + `direction` |
-| `Generator` | non | Liste des générateurs : une position + `direction` + `lemming_number` (nombre de lemmings produits) |
+| `time_step` | non | Durée d'un pas de temps, en secondes (`0.2` par défaut), voir plus bas |
+| `Lemming` | non | Liste des lemmings présents au départ : une position + `name` + `direction`, et `period` (facultatif) |
+| `Generator` | non | Liste des générateurs : une position + `direction` + `lemming_number` (nombre de lemmings produits), et `period` et `lemming_period` (facultatifs) |
 | `Teleporter` | non | Liste des téléporteurs : une position de départ + une destination (`dest_row_coord`, `dest_col_coord`, `dest_seg_type`, `dest_offset`) |
 
 `direction` vaut `FORWARD` ou `BACKWARD` sur un segment, `RING_CLOCKWISE` ou `RING_COUNTERCLOCKWISE` sur un anneau.
+
+### Le temps
+
+Tout se compte en **pas de temps**. Le jeu fait un tour par pas ; `time_step` fixe la durée d'un pas
+pour tout le niveau. Une vitesse ou un délai est un nombre entier de pas (`1` par défaut) :
+
+| Clé | Sur | Sens |
+|---|---|---|
+| `period` | `Lemming` | Le lemming avance d'une LED tous les `period` pas (sa vitesse) |
+| `period` | `Generator` | Le générateur fait naître un lemming tous les `period` pas |
+| `lemming_period` | `Generator` | `period` des lemmings qu'il fait naître |
+
+Un générateur fait naître `lemming_number` lemmings, puis devient inactif. Par exemple, avec le pas
+par défaut de 0,2 s, un lemming toutes les 3 s s'écrit `"period": 15` :
+
+```json
+"Generator" : [{"row_coord": 0, "col_coord": 0, "seg_type": "ROW", "offset": 2, "direction": "FORWARD",
+                "lemming_number": 3, "period": 15, "lemming_period": 1}]
+```
+
+Le premier lemming naît après `period` pas, pas dès le début du niveau. Chaque lemming naît sur la
+LED devant le générateur, dans sa `direction`, comme s'il en sortait (au bout d'un segment, sur
+l'anneau suivant).
 
 ### `geometry`
 

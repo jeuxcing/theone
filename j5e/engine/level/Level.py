@@ -4,6 +4,10 @@ from j5e.engine.elements.Agent import Lemming, Generator
 
 class Level:
 
+    # Duree d'un pas de temps, en secondes. Toutes les vitesses et tous les delais du jeu
+    # se comptent en pas de temps (voir Agent)
+    DEFAULT_TIME_STEP = 0.2
+
     def __init__(self, grid_size, name):
         """
         :param int grid_size: nombre de ligne et colonnes de la grille (hypothèse : carrée) 
@@ -16,6 +20,7 @@ class Level:
         self.elements = {}
         self.remaining_to_win = float("inf")
         self.name = name
+        self.time_step = Level.DEFAULT_TIME_STEP
      
     def get_elements(self, coord):
         if coord not in self.elements.keys():
@@ -121,6 +126,7 @@ class Level:
     def copy(self):
         lvl = Level(self.grid_size, self.name)
         lvl.remaining_to_win = self.remaining_to_win
+        lvl.time_step = self.time_step
         for segments, copies in ((self.rings, lvl.rings), (self.rows, lvl.rows), (self.cols, lvl.cols)):
             for segment_row, copy_row in zip(segments, copies):
                 for segment, copy in zip(segment_row, copy_row):

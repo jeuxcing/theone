@@ -72,6 +72,10 @@ Priorité actuelle : le serveur. Le matériel est en pause.
 
 ## Fait
 
+- le temps se compte en pas de temps : `time_step` règle la durée d'un pas pour le niveau, `period`
+  la vitesse des lemmings et le délai des générateurs, `lemming_period` la vitesse des lemmings qu'ils
+  créent. Un générateur vide devient inactif (plus sombre sur le panneau). Les lemmings naissent
+  devant le générateur ; le panneau fait pulser la LED devant lui, en magenta foncé (décembre 2026)
 - segments et anneaux actifs / inactifs : c'est l'état actif qui décide des branchements (nouveau
   format `inactive_rings` / `inactive_segments`, l'ancien est refusé). Le panneau éclaire en blanc
   faible ce qui est actif et fait tourner une comète sur chaque anneau dans son sens de rotation ;

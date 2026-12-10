@@ -53,7 +53,9 @@ Si un panneau est arrêté, le jeu oublie sa liaison au premier envoi qui échou
 
 - `segtype` : `ROW`, `COL` ou `RING` (voir `levels-format.md` pour les coordonnées) ;
 - éléments : `Exit` (avec `remaining_lemmings`) et `Teleporter` (avec `coord_dest`) ;
-- agents : `Lemming` et `Generator`, chacun avec un `id` unique ;
+- agents : `Lemming` et `Generator`, chacun avec un `id` unique ; un générateur indique aussi s'il est
+  actif (`active` : `false` quand il n'a plus de lemmings à faire naître) et sa `direction` de sortie
+  (comme dans les niveaux) : le panneau fait pulser la LED devant lui, la première du chemin ;
 - anneaux : le sens de rotation de chaque anneau du niveau (`clockwise` : sens des aiguilles d'une
   montre) et s'il est actif ;
 - segments : chaque segment du niveau et s'il est actif (voir `levels-format.md`). Le jeu n'envoie que

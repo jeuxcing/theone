@@ -96,7 +96,8 @@ class GameEngine(Thread):
         i=0
         # boucle d'action des éléments de jeu
         is_over = False
-        while (not is_over) and (not self.timer.wait(0.2)):
+        # Un tour par pas de temps, dont la duree est reglee par le niveau
+        while (not is_over) and (not self.timer.wait(self.current_level.time_step)):
             # Si jamais le thread doit se stopper en cours de jeu
             if self.stopped:
                 return
@@ -157,7 +158,11 @@ class GameEngine(Thread):
                 json_object['action'] = 'move'
                 self.controller.notify(json_object)
             case Actions.BIRTH:
-                self.current_level.add_agent(Lemming(f"Lem_{agent.num_lemmings}_{agent.name}", agent.coord, agent.dir))
+                # Le lemming nait devant le generateur, dans sa direction de sortie (comme s'il en sortait)
+                coord, dir = segment.get_next_destination(agent.coord.seg_offset, agent.dir)
+                lemming = Lemming(f"Lem_{agent.num_lemmings}_{agent.name}", coord, dir, agent.lemming_period)
+                self.current_level.add_agent(lemming)
+                modified_coords.update(self.apply_elements(lemming, self.current_level.get_elements(coord)))
         
         modified_coords.add(agent.coord)
         return modified_coords
