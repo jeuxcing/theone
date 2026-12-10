@@ -19,7 +19,14 @@ class LevelJsonifier:
             for agent in ag_list:
                 agents.append(LevelJsonifier.from_agent(coord, agent))
 
-        return {'elements': elements, 'agents': agents}
+        return {'elements': elements, 'agents': agents, 'rings': LevelJsonifier.from_rings(lvl)}
+
+    def from_rings(lvl):
+        """Sens de rotation de chaque anneau du niveau"""
+        return [LevelJsonifier.from_ring(ring) for ring_row in lvl.rings for ring in ring_row]
+
+    def from_ring(ring):
+        return {'row': ring.coord.row, 'col': ring.coord.col, 'clockwise': ring.clockwise}
     
     def from_element(coord, elem, with_coord=True):
         res = {}

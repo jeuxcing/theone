@@ -31,18 +31,34 @@ Pour envoyer des commandes à la main : `python -m j5e.tools` (taper une command
 
 Après `update_socket&8087`, le jeu envoie des objets JSON compacts (`LevelJsonifier`),
 **un message par ligne** (terminé par `\n`).
+
+Trois formes de messages, et seulement trois :
+- **l'état complet** : un objet sans champ `action` ;
+- **un événement** : un objet avec un champ `action`. Quand l'événement concerne un objet du jeu
+  (agent, anneau), le message est cet objet, décrit comme dans l'état complet, plus le champ `action` ;
+- **la fin d'un tour** : une liste de cases.
+
 Si un panneau est arrêté, le jeu oublie sa liaison au premier envoi qui échoue.
 
 **État complet du niveau** : à la connexion du panneau, au début de chaque niveau et en réponse à `status`.
 
 ```json
 {"elements": [{"type":"Exit","remaining_lemmings":3,"coords":{"row":0,"col":0,"segtype":"ROW","offset":7}}],
- "agents":   [{"type":"Generator","id":0,"coords":{"row":0,"col":0,"segtype":"ROW","offset":2}}]}
+ "agents":   [{"type":"Generator","id":0,"coords":{"row":0,"col":0,"segtype":"ROW","offset":2}}],
+ "rings":    [{"row":0,"col":0,"clockwise":true}, {"row":0,"col":1,"clockwise":true}]}
 ```
 
 - `segtype` : `ROW`, `COL` ou `RING` (voir `levels-format.md` pour les coordonnées) ;
 - éléments : `Exit` (avec `remaining_lemmings`) et `Teleporter` (avec `coord_dest`) ;
-- agents : `Lemming` et `Generator`, chacun avec un `id` unique.
+- agents : `Lemming` et `Generator`, chacun avec un `id` unique ;
+- anneaux : le sens de rotation de chaque anneau du niveau (`clockwise` : sens des aiguilles d'une montre).
+
+**Changement de sens d'un anneau** (après `rotation`) : l'anneau, décrit comme dans `rings`, avec
+`"action":"ring_rotation"`.
+
+```json
+{"row":0,"col":1,"clockwise":false,"action":"ring_rotation"}
+```
 
 **Fin de niveau** : `{"action":"level_completed"}` ou `{"action":"level_failed"}`.
 

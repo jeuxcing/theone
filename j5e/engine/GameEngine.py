@@ -185,4 +185,8 @@ class GameEngine(Thread):
 
     def change_ring_rotation(self, row, col):
         self.current_level.reverse_ring(row,col)
+        # Le panneau admin affiche le nouveau sens de l'anneau
+        if self.controller is not None:
+            ring = self.current_level.rings[row][col]
+            self.controller.notify(dict(LevelJsonifier.from_ring(ring), action="ring_rotation"))
 

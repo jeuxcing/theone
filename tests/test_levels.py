@@ -68,10 +68,15 @@ def test_level_2_teleporter():
 def test_jsonifier_describes_level_for_admin_panel():
     engine = make_engine()
     data = LevelJsonifier.from_level(engine.levels[0])
-    assert set(data) == {"elements", "agents"}
+    assert set(data) == {"elements", "agents", "rings"}
+    # Un anneau par intersection, tous dans le sens des aiguilles d'une montre au depart
+    n = engine.levels[0].grid_size
+    assert len(data["rings"]) == n ** 2
+    assert data["rings"][1] == {"row": 0, "col": 1, "clockwise": True}
     assert data["elements"][0]["type"] == "Exit"
     assert data["agents"][0]["type"] == "Generator"
     assert data["agents"][0]["coords"] == {"row": 0, "col": 0, "segtype": "ROW", "offset": 2}
+
 
 
 class RecordingController:
@@ -95,3 +100,17 @@ def test_end_of_level_messages_are_objects():
     engine.play()
     engine.run()
     assert {"action": "level_completed"} in controller.messages
+
+
+def test_ring_rotation_is_sent_to_admin_panel():
+    engine = GameEngine()
+    controller = RecordingController()
+    engine.set_ctrl(controller)
+    engine.load_levels(LEVELS_FILE)
+    engine.current_level = engine.levels[0].copy()
+    engine.change_ring_rotation(0, 1)
+    engine.change_ring_rotation(0, 1)
+    assert controller.messages == [
+        {"action": "ring_rotation", "row": 0, "col": 1, "clockwise": False},
+        {"action": "ring_rotation", "row": 0, "col": 1, "clockwise": True},
+    ]
