@@ -30,10 +30,12 @@ autre dépôt : `jeucinq` (`../../jeucinq/` en local, `yoann-dufresne/jeucinq` s
 
 ## Problèmes connus au moment du gel
 
-- `wall/Node/src/Network.hpp` est un lien symbolique absolu vers un chemin qui n'existe plus
-  (`/home/yoann/Projects/Games/theone/...`) : le firmware ne compile pas en l'état.
-  Piste : récupérer `esp_network_base/src/Network.hpp` depuis le dépôt esp_network_manager et le
-  référencer via `lib_extra_dirs` dans `platformio.ini`.
+- `wall/Node/src/Network.hpp` était un lien symbolique absolu vers un chemin qui n'existe plus
+  (`/home/yoann/Projects/Games/theone/network/esp_network_base/src/Network.hpp`) ; il a été supprimé
+  (décembre 2026). Son `#include` est commenté dans `main.cpp`. Le fichier est dans le dépôt
+  esp_network_manager (`esp_network_base/src/Network.hpp`). Piste à la reprise du matériel :
+  réintégrer ce dépôt dans `hardware/network/` avec `git subtree add`, qui garde son historique
+  (y compris un commit de travail en cours, `40c68c9`, resté dans `.git/modules/network` en local).
 - `wall/Node/src/main.cpp` est dans un état de test (boucle `nettest.hpp` à la place du réseau normal).
 - `python/Hypervisor.py` importe `j5e.network.Networks`, qui n'a jamais existé dans ce dépôt.
   Les imports de `python/` pointent encore vers les anciens chemins (`j5e.hardware...`).
