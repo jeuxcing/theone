@@ -23,7 +23,12 @@ def start_server():
     
 
 
-if __name__ == "__main__":
+def main():
     start_server()
+    # Le thread de Flask ne s'arrete pas tout seul : on quitte le processus directement
     os._exit(0)
+
+
+if __name__ == "__main__":
+    main()
     

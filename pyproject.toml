@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "j5e"
+version = "0.1.0"
+description = "Serveur du jeu 5 : moteur de jeu et panneau admin"
+readme = "README.md"
+license = { file = "LICENSE" }
+# match/case dans le moteur
+requires-python = ">=3.10"
+dependencies = [
+    "flask",
+    "requests",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+j5e-game = "j5e.__main__:main"
+j5e-admin = "j5e.admin.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["j5e*"]
+
+[tool.setuptools.package-data]
+"j5e.admin" = ["www/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
