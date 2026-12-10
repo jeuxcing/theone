@@ -33,20 +33,16 @@ class LevelBuilder:
         return lvl
 
     def initialize_geomtry(lvl, geometry):
-        mandatory_names = ["fully_connected", "ring_connections", "ring_disconnections"]
-        data = json_to_named_tuple(mandatory_names, geometry)
-
-        if data.fully_connected:
-            lvl.connect_all()
-            
-        try:
-            for connection in data.ring_connections:
-                    lvl.add_connection_to_ring(*connection)
-            for disconnection in data.ring_disconnections:
-                lvl.rm_connection_to_ring(*disconnection)
-        except KeyError as e:
-            print("error : attribute not found in json config file ", e)
-            return None
+        # Tout est actif par defaut. On ne desactive que des anneaux ou des segments entiers :
+        # c'est ce qui decide des branchements (voir Level.connect_active)
+        unknown = set(geometry) - {"inactive_rings", "inactive_segments"}
+        if unknown:
+            raise ValueError(f"geometry : cles inconnues {sorted(unknown)} (voir docs/levels-format.md)")
+        for row, col in geometry.get("inactive_rings", []):
+            lvl.deactivate_ring(row, col)
+        for row, col, segtype in geometry.get("inactive_segments", []):
+            lvl.deactivate_segment(row, col, segtype)
+        lvl.connect_active()
 
 
     def initialize_lemmings(lvl, lemmings):

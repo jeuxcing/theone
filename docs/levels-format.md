@@ -22,7 +22,7 @@ sur un anneau, 0 est juste après midi et on tourne dans le sens des aiguilles d
 | Clé | Obligatoire | Contenu |
 |---|---|---|
 | `grid_size` | oui | Taille `n` de la grille (carrée) |
-| `geometry` | oui | Branchements entre anneaux et segments, voir plus bas |
+| `geometry` | oui | Anneaux et segments inactifs, voir plus bas (`{}` : tout est actif) |
 | `Exit` | oui | Liste des sorties : une position + `required_lemmings` (facultatif) |
 | `required_to_win` | oui | Nombre de lemmings qui doivent atteindre une sortie pour gagner le niveau |
 | `Lemming` | non | Liste des lemmings présents au départ : une position + `name` + `direction` |
@@ -33,14 +33,30 @@ sur un anneau, 0 est juste après midi et on tourne dans le sens des aiguilles d
 
 ### `geometry`
 
+Tout est actif par défaut. On ne désactive que des **anneaux ou des segments entiers** : c'est la
+seule façon de couper, et c'est ce qui décide des branchements.
+
 | Clé | Contenu |
 |---|---|
-| `fully_connected` | `true` : chaque anneau est branché à tous les segments voisins |
-| `ring_connections` | Liste de branchements à ajouter : `[row, col, heure]` |
-| `ring_disconnections` | Liste de branchements à retirer : `[row, col, heure]` |
+| `inactive_rings` | Liste des anneaux inactifs : `[row, col]` |
+| `inactive_segments` | Liste des segments inactifs : `[row, col, "ROW"]` ou `[row, col, "COL"]` |
 
-L'heure désigne le côté de l'anneau : `3` (droite), `6` (bas), `9` (gauche), `12` ou `0` (haut).
-Par exemple `[0, 1, 3]` débranche le segment à droite de l'anneau de la ligne 0, colonne 1.
+Règles (`Level.connect_active`) :
+- un segment actif est branché à ses deux bouts ; un segment inactif n'est branché à rien ;
+- un segment qui touche un anneau inactif est inactif lui aussi : un segment n'est jamais branché
+  à un seul bout, donc un lemming ne fait jamais demi-tour au bout d'un segment qui touche un anneau.
+
+Exemple, le niveau 3 (grille 3 x 3) : seuls les 4 anneaux en haut à gauche sont actifs, et les
+segments qui les relient forment un carré.
+
+```json
+"geometry" : {
+    "inactive_rings" : [[0,2], [1,2], [2,0], [2,1], [2,2]],
+    "inactive_segments" : []
+}
+```
+
+L'ancien format (`fully_connected`, `ring_connections`, `ring_disconnections`) est refusé au chargement.
 
 ## Fin d'un niveau
 

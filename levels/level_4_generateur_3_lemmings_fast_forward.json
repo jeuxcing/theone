@@ -1,9 +1,8 @@
 {
     "grid_size": 2,
     "geometry" : {
-        "fully_connected" : true,
-        "ring_connections" : [],
-        "ring_disconnections" : []
+        "inactive_rings" : [],
+        "inactive_segments" : []
     },
     "Exit" : [
         {

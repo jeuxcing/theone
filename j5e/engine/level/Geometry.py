@@ -98,6 +98,8 @@ class Segment:
         self.coord = coord
         if coord is not None: 
             self.coord.seg_offset = None
+        # Un segment ou un anneau inactif n'est branche a rien (voir Level.connect_active)
+        self.active = True
 
     @abstractmethod
     def get_next_destination(self, offset, dir):

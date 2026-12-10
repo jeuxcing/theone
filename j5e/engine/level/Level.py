@@ -46,19 +46,36 @@ class Level:
     def delete_agent(self, agent):
         self.agents[agent.coord].remove(agent)
 
-    def connect_all(self) :
-        for row_idx, row in enumerate(range(self.grid_size)):
-            for col_idx, col in enumerate(range(self.grid_size)):
-                if row_idx > 0 :
-                    self.add_connection_to_ring(row_idx, col_idx, 12)
-                if row_idx < (self.grid_size - 1):
-                    self.add_connection_to_ring(row_idx, col_idx, 6)
+    def deactivate_ring(self, row, col):
+        self.rings[row][col].active = False
 
-                if col_idx > 0 :
-                    self.add_connection_to_ring(row_idx, col_idx, 9)
-                if col_idx < (self.grid_size - 1):
-                    self.add_connection_to_ring(row_idx, col_idx, 3)
+    def deactivate_segment(self, row, col, segtype):
+        lines = self.rows if segtype == "ROW" else self.cols
+        lines[row][col].active = False
 
+    def lines_with_ends(self):
+        """Chaque segment, avec les deux anneaux qu'il relie : (ligne, ring_row, ring_col, heure) pour chaque bout"""
+        for row in range(self.grid_size):
+            for col in range(self.grid_size - 1):
+                yield self.rows[row][col], (row, col, 3), (row, col + 1, 9)
+        for row in range(self.grid_size - 1):
+            for col in range(self.grid_size):
+                yield self.cols[row][col], (row, col, 6), (row + 1, col, 12)
+
+    def connect_active(self):
+        """Branche chaque segment actif a ses deux anneaux, et debranche les autres.
+
+        Regle du jeu : on ne coupe que des segments ou des anneaux entiers. Un segment n'est jamais
+        branche a un seul bout : s'il touche un anneau inactif, il est inactif lui aussi.
+        """
+        for line, *ends in self.lines_with_ends():
+            if not all(self.rings[row][col].active for row, col, _ in ends):
+                line.active = False
+            for end in ends:
+                if line.active:
+                    self.add_connection_to_ring(*end)
+                else:
+                    self.rm_connection_to_ring(*end)
 
     def add_connection_to_ring(self, ring_row, ring_col, hour):
         match hour:
@@ -104,11 +121,14 @@ class Level:
     def copy(self):
         lvl = Level(self.grid_size, self.name)
         lvl.remaining_to_win = self.remaining_to_win
-        for ring_row_idx, ring_row in enumerate(self.rings):
-            for ring_col_idx, ring in enumerate(ring_row):
-                for path_idx, path in enumerate(ring.paths):
-                    if path is not None:
-                        lvl.add_connection_to_ring(ring_row_idx, ring_col_idx, path_idx)
+        for segments, copies in ((self.rings, lvl.rings), (self.rows, lvl.rows), (self.cols, lvl.cols)):
+            for segment_row, copy_row in zip(segments, copies):
+                for segment, copy in zip(segment_row, copy_row):
+                    copy.active = segment.active
+        for ring_row, copy_row in zip(self.rings, lvl.rings):
+            for ring, copy in zip(ring_row, copy_row):
+                copy.clockwise = ring.clockwise
+        lvl.connect_active()
         for agent_list in self.agents.values():
             for agent in agent_list:
                 a = agent.copy()

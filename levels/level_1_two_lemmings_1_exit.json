@@ -1,12 +1,8 @@
 {
     "grid_size": 3,
     "geometry" : {
-        "fully_connected" : true,
-        "ring_connections" : [],
-        "ring_disconnections" : [            
-            [0,1,3]
-        ]
-
+        "inactive_rings" : [],
+        "inactive_segments" : []
     },
     "Lemming" : [
         {

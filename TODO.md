@@ -72,6 +72,9 @@ Priorité actuelle : le serveur. Le matériel est en pause.
 
 ## Fait
 
+- niveaux 1 et 2 : suppression de la coupure `[0,1,3]`, un reste de débogage (le lemming faisait
+  demi-tour en arrivant sur l'anneau 0,1 par la droite). Règle : on ne coupe que des segments ou des
+  anneaux entiers, voir `docs/levels-format.md` (décembre 2026)
 - un lemming qui descend dans un anneau tournant dans le sens horaire arrivait sur la LED 12, qui
   n'existe pas (la page plantait en l'affichant) : il arrive maintenant sur la LED 0 (décembre 2026)
 - panneau admin : LED rondes, boutons Play / Pause / Reset en pictogrammes, liste déroulante des

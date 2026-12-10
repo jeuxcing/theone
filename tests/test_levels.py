@@ -68,15 +68,34 @@ def test_level_2_teleporter():
 def test_jsonifier_describes_level_for_admin_panel():
     engine = make_engine()
     data = LevelJsonifier.from_level(engine.levels[0])
-    assert set(data) == {"elements", "agents", "rings"}
+    assert set(data) == {"elements", "agents", "rings", "segments"}
     # Un anneau par intersection, tous dans le sens des aiguilles d'une montre au depart
     n = engine.levels[0].grid_size
     assert len(data["rings"]) == n ** 2
-    assert data["rings"][1] == {"row": 0, "col": 1, "clockwise": True}
+    assert data["rings"][1] == {"row": 0, "col": 1, "clockwise": True, "active": True}
+    assert len(data["segments"]) == 2 * n * (n - 1)
+    assert data["segments"][0] == {"row": 0, "col": 0, "segtype": "ROW", "active": True}
     assert data["elements"][0]["type"] == "Exit"
     assert data["agents"][0]["type"] == "Generator"
     assert data["agents"][0]["coords"] == {"row": 0, "col": 0, "segtype": "ROW", "offset": 2}
 
+
+def test_level_3_only_the_square_is_active():
+    engine = make_engine()
+    level = next(lvl for lvl in engine.levels if lvl.name == "level_3_carre_rotation_0_1_victorieuse.json")
+    data = LevelJsonifier.from_level(level)
+    active_rings = {(r["row"], r["col"]) for r in data["rings"] if r["active"]}
+    active_segments = {(s["segtype"], s["row"], s["col"]) for s in data["segments"] if s["active"]}
+    assert active_rings == {(0, 0), (0, 1), (1, 0), (1, 1)}
+    assert active_segments == {("ROW", 0, 0), ("ROW", 1, 0), ("COL", 0, 0), ("COL", 0, 1)}
+
+
+def test_old_geometry_format_is_refused(tmp_path):
+    from j5e.engine.level.LevelBuilder import LevelBuilder
+    level = tmp_path / "old.json"
+    level.write_text('{"grid_size": 2, "geometry": {"fully_connected": true}, "Exit": [], "required_to_win": 1}')
+    with pytest.raises(ValueError):
+        LevelBuilder.load_level_from_json(level)
 
 
 class RecordingController:
@@ -111,8 +130,8 @@ def test_ring_rotation_is_sent_to_admin_panel():
     engine.change_ring_rotation(0, 1)
     engine.change_ring_rotation(0, 1)
     assert controller.messages == [
-        {"action": "ring_rotation", "row": 0, "col": 1, "clockwise": False},
-        {"action": "ring_rotation", "row": 0, "col": 1, "clockwise": True},
+        {"action": "ring_rotation", "row": 0, "col": 1, "clockwise": False, "active": True},
+        {"action": "ring_rotation", "row": 0, "col": 1, "clockwise": True, "active": True},
     ]
 
 
@@ -124,4 +143,4 @@ def test_state_gives_level_list_to_admin_panel():
     names = [line.strip() for line in LEVELS_FILE.read_text().splitlines() if line.strip()]
     assert state["levels"] == names
     assert state["level_idx"] == 1
-    assert {"elements", "agents", "rings"} <= set(state)
+    assert {"elements", "agents", "rings", "segments"} <= set(state)
