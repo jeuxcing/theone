@@ -20,7 +20,8 @@
             "seg_type" : "ROW",
             "direction" : "FORWARD",
             "offset" : 2,
-            "lemming_number" : 3
+            "lemming_number" : 3,
+            "period" : 15
         }
     ],
     "required_to_win": 3
