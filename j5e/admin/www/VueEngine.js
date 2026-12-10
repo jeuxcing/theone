@@ -1,7 +1,8 @@
 
 class VueEngine {
-    constructor(grid) {
+    constructor(grid, level_menu) {
         this.grid = grid;
+        this.level_menu = level_menu;
         this.agents = {};
     }
 
@@ -33,10 +34,15 @@ class VueEngine {
             let element = json.agents[elem];
             this.parse_element(element);
         }
+        // Etat complet : liste des niveaux et niveau en cours
+        if (json.levels)
+            this.level_menu.set_levels(json.levels);
+        if (json.level_idx !== undefined)
+            this.level_menu.set_current(json.level_idx);
         // Sens de rotation des anneaux du niveau
         for (let ring of json.rings || [])
         {
-            this.grid.set_ring_rotation(ring.row, ring.col, ring.clockwise);
+            this.parse_ring(ring);
         }
     }
 
@@ -61,6 +67,10 @@ class VueEngine {
         this.grid.set_color(row, col, segtype, offset, color);
     }
 
+    parse_ring(ring) {
+        this.grid.set_ring_rotation(ring.row, ring.col, ring.clockwise);
+    }
+
     parse_action(json) {
         let action = json.action;
         
@@ -73,7 +83,8 @@ class VueEngine {
                 this.move_agent(json);
                 break;
             case "ring_rotation":
-                this.grid.set_ring_rotation(json.row, json.col, json.clockwise);
+                // Meme description d'anneau que dans la liste "rings" de l'etat complet
+                this.parse_ring(json);
                 break;
         }
     }

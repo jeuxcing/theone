@@ -72,6 +72,9 @@ Priorité actuelle : le serveur. Le matériel est en pause.
 
 ## Fait
 
+- panneau admin : LED rondes, boutons Play / Pause / Reset en pictogrammes, liste déroulante des
+  niveaux (le jeu envoie `levels` et `level_idx` dans l'état complet) ; champs Rotation et Load level
+  retirés (décembre 2026)
 - panneau admin : anneaux affichés en cercle (LED aux demi-heures d'une horloge), avec au centre une
   flèche cliquable qui montre le sens de rotation et l'inverse ; le jeu envoie le sens des anneaux
   (champ `rings` de l'état, message `ring_rotation`) (décembre 2026)

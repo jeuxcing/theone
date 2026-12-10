@@ -31,8 +31,9 @@ python -m j5e          # le jeu (ou : j5e-game [fichier_de_niveaux])
 python -m j5e.admin    # le panneau admin (ou : j5e-admin)
 ```
 
-Puis ouvrir http://localhost:8080 : boutons Status (redemander l'état du mur), Play, Pause, Reset,
-Rotation (ligne, colonne) et Load level (numéro du niveau). `Ctrl+C` arrête chaque programme.
+Puis ouvrir http://localhost:8080 : bouton Status (redemander l'état du mur), boutons Play, Pause et
+Reset, liste des niveaux (affiche le niveau en cours, en choisir un le charge) et, au centre de chaque
+anneau, une flèche qui montre son sens de rotation et l'inverse au clic. `Ctrl+C` arrête chaque programme.
 
 Pour envoyer des commandes au jeu sans le panneau : `python -m j5e.tools`.
 

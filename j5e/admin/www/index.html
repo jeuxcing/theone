@@ -12,25 +12,25 @@
     <main>
       <h1>Jeu cing : panel admin</h1>
       <form>
-        <input type="button" id="statusButton" value="Status" />
-        <input type="button" id="playButton" value="Play" />
-        <input type="button" id="pauseButton" value="Pause" />
-        <input type="button" id="resetButton" value="Reset" />
-        <input type="text" id="row" value="0" />
-        <input type="text" id="col" value="0" />
-        <input type="button" id="rotationButton" value="Rotation" />
-        <input type="text" id="lvl" value="0" />
-        <input type="button" id="lvlButton" value="Load level" />
+        <input type="button" id="statusButton" value="Status" title="Redemander au jeu l'etat complet du mur" />
+        <button type="button" id="playButton" class="icon_button" title="Play" aria-label="Play">
+          <svg viewBox="0 0 24 24"><polygon points="7,4 20,12 7,20" /></svg>
+        </button>
+        <button type="button" id="pauseButton" class="icon_button" title="Pause" aria-label="Pause">
+          <svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" /><rect x="14" y="4" width="4" height="16" /></svg>
+        </button>
+        <button type="button" id="resetButton" class="icon_button" title="Reset : recommencer le niveau" aria-label="Reset">
+          <svg viewBox="0 0 24 24"><rect x="5" y="4" width="3" height="16" /><polygon points="20,4 9,12 20,20" /></svg>
+        </button>
+        <select id="levelSelect" title="Niveau en cours (choisir pour changer de niveau)"></select>
         <p></p>
       </form>
     </main>
     <script src="grid.js"></script>
+    <script src="LevelMenu.js"></script>
     <script src="controller.js"></script>
     <script src="VueEngine.js"></script>
     <script src="push.js"></script>
     <script src="main.js"></script>
-    <script>
-      document.getElementById('statusButton').textContent = 'New Status Text';
-    </script>
   </body>
 </html>

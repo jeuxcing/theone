@@ -5,9 +5,12 @@ function main() {
     let d = document.createElement("table");
     root.appendChild(d);
     let grid = new Grid(d);
-    
+
+    // Liste deroulante des niveaux
+    let level_menu = new LevelMenu(document.getElementById("levelSelect"));
+
     // Création du moteur Vue
-    let vue_engine = new VueEngine(grid);
+    let vue_engine = new VueEngine(grid, level_menu);
     // Enregistrement du moteur Vue pour les messages du serveur
     let wrap_function = function(msg){
         vue_engine.parse_msg(msg);
@@ -15,7 +18,7 @@ function main() {
     status_observers.push(wrap_function);
 
     // Création du contrôleur
-    let controller = new Controller(grid);
+    let controller = new Controller(grid, level_menu);
 
     // A chaque (re)connexion, on redemande l'etat complet du mur : une page ouverte
     // ou rechargee l'affiche tout de suite, meme si le jeu est en pause

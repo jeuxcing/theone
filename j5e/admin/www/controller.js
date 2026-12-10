@@ -1,25 +1,19 @@
-// rotation <row> <col> : Changement de sens de rotation d'un anneau à la coordonnée row col.
+// Boutons de la page : chaque action envoie une commande au jeu via le panneau (gamemsg?...)
 
 class Controller {
-    constructor(grid) {
+    constructor(grid, level_menu) {
         this.grid = grid;
+        this.level_menu = level_menu;
         this.get_html_items();
     }
 
     get_html_items() {
-        this.status_btn = document.querySelector("input[id='statusButton']");
-        this.play_btn = document.querySelector("input[id='playButton']");
-        this.pause_btn = document.querySelector("input[id='pauseButton']");
-        this.reset_btn = document.querySelector("input[id='resetButton']");
-        this.rotation_btn = document.querySelector("input[id='rotationButton']");
-        this.lvl_btn = document.querySelector("input[id='lvlButton']");
+        this.status_btn = document.getElementById("statusButton");
+        this.play_btn = document.getElementById("playButton");
+        this.pause_btn = document.getElementById("pauseButton");
+        this.reset_btn = document.getElementById("resetButton");
 
         this.txt = document.querySelector("p");
-        
-        this.lvl_idx = document.querySelector("input[id='lvl']");
-        this.row = document.querySelector("input[id='row']");
-        this.col = document.querySelector("input[id='col']");
-
 
         let that = this;
         // ATTENTION : Pour toute NOUVELLE commande, penser à ajouter le nom de la commande dans AdminFlask
@@ -46,23 +40,13 @@ class Controller {
             fetch("gamemsg?reset");
         };
 
-        let rotation = () => {
-            let row = parseInt(that.row.value);
-            let col = parseInt(that.col.value);
-            that.rotate_ring(row, col);
-        };
-
-        let load_lvl = () => {
-            let idx = parseInt(that.lvl_idx.value);
-            fetch("gamemsg?load_lvl&idx="+idx);
-        };
-
         this.status_btn.addEventListener("click", grid_status);
         this.play_btn.addEventListener("click", play);
         this.pause_btn.addEventListener("click", pause);
         this.reset_btn.addEventListener("click", reset);
-        this.rotation_btn.addEventListener("click", rotation);
-        this.lvl_btn.addEventListener("click", load_lvl);
+
+        // Liste des niveaux : choisir un niveau le charge
+        this.level_menu.on_change(idx => that.load_level(idx));
 
         // Fleche au centre de chaque anneau : inverse son sens de rotation
         for (let ring of this.grid.rings)
@@ -72,5 +56,9 @@ class Controller {
     rotate_ring(row, col) {
         // La fleche change quand le jeu confirme le nouveau sens (message ring_rotation)
         fetch("gamemsg?rotation&row="+row+"&col="+col);
+    }
+
+    load_level(idx) {
+        fetch("gamemsg?load_lvl&idx="+idx);
     }
 }
