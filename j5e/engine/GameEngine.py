@@ -52,9 +52,7 @@ class GameEngine(Thread):
             self.current_level = self.levels[self.current_level_idx].copy()
             print('Level', self.current_level.name)
             if self.controller is not None:
-                self.controller.notify(
-                    LevelJsonifier.from_level(self.current_level)
-                )
+                self.controller.notify(self.state())
             else:
                 print("ATTENTION: Pas de controleur == pas de mise à jour", file=stderr)
             self.pause()
@@ -76,6 +74,13 @@ class GameEngine(Thread):
     
     def is_over(self):
         return self.current_level_idx >= len(self.levels)
+
+    def state(self):
+        """Etat complet pour le panneau admin : le niveau en cours, son numero et la liste des niveaux"""
+        state = LevelJsonifier.from_level(self.current_level)
+        state['level_idx'] = self.current_level_idx
+        state['levels'] = [lvl.name for lvl in self.levels]
+        return state
     
     def set_current_lvl(self, idx: int) -> None:
         # Mettre en pause le jeu

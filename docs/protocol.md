@@ -45,13 +45,17 @@ Si un panneau est arrêté, le jeu oublie sa liaison au premier envoi qui échou
 ```json
 {"elements": [{"type":"Exit","remaining_lemmings":3,"coords":{"row":0,"col":0,"segtype":"ROW","offset":7}}],
  "agents":   [{"type":"Generator","id":0,"coords":{"row":0,"col":0,"segtype":"ROW","offset":2}}],
- "rings":    [{"row":0,"col":0,"clockwise":true}, {"row":0,"col":1,"clockwise":true}]}
+ "rings":    [{"row":0,"col":0,"clockwise":true}, {"row":0,"col":1,"clockwise":true}],
+ "level_idx": 0,
+ "levels":   ["level_4_generateur_3_lemmings_fast_forward.json", "level_3_carre_rotation_0_1_victorieuse.json"]}
 ```
 
 - `segtype` : `ROW`, `COL` ou `RING` (voir `levels-format.md` pour les coordonnées) ;
 - éléments : `Exit` (avec `remaining_lemmings`) et `Teleporter` (avec `coord_dest`) ;
 - agents : `Lemming` et `Generator`, chacun avec un `id` unique ;
-- anneaux : le sens de rotation de chaque anneau du niveau (`clockwise` : sens des aiguilles d'une montre).
+- anneaux : le sens de rotation de chaque anneau du niveau (`clockwise` : sens des aiguilles d'une montre) ;
+- `level_idx` : numéro du niveau en cours dans `levels`, la liste des niveaux de `levels.txt`
+  (à passer à `load_lvl&idx=`).
 
 **Changement de sens d'un anneau** (après `rotation`) : l'anneau, décrit comme dans `rings`, avec
 `"action":"ring_rotation"`.

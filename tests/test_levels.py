@@ -114,3 +114,14 @@ def test_ring_rotation_is_sent_to_admin_panel():
         {"action": "ring_rotation", "row": 0, "col": 1, "clockwise": False},
         {"action": "ring_rotation", "row": 0, "col": 1, "clockwise": True},
     ]
+
+
+def test_state_gives_level_list_to_admin_panel():
+    engine = make_engine()
+    engine.current_level_idx = 1
+    engine.current_level = engine.levels[1].copy()
+    state = engine.state()
+    names = [line.strip() for line in LEVELS_FILE.read_text().splitlines() if line.strip()]
+    assert state["levels"] == names
+    assert state["level_idx"] == 1
+    assert {"elements", "agents", "rings"} <= set(state)

@@ -4,7 +4,6 @@ import socket
 from threading import Thread, Event
 from time import sleep
 from j5e.engine import GameEngine
-from j5e.engine.level.LevelJsonifier import LevelJsonifier
 
 
 class NetworkControler(Thread):
@@ -102,12 +101,11 @@ class ClientThread(Thread):
 
         match cmd[0]:
             case "status":
-                txt = LevelJsonifier.from_level(self.game.current_level)
-                self.ctrl.notify(txt)
+                self.ctrl.notify(self.game.state())
             case "update_socket":
                 port = cmd[1]
                 self.ctrl.connect_update(int(port))
-                self.ctrl.notify(LevelJsonifier.from_level(self.game.current_level))
+                self.ctrl.notify(self.game.state())
             case "play":
                 self.game.play()
             case "pause":
