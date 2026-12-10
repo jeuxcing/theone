@@ -28,6 +28,8 @@ table
     width: 8px;
     height: 8px;
     border: solid 1px black;
+    /* LED eteinte : sombre, comme sur le vrai mur */
+    background-color: #333;
     margin: 1px;
 }
 
