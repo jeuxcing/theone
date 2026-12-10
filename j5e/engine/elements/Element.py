@@ -1,6 +1,6 @@
-from j5e.game.Actions import Actions
-from j5e.game.elements.Agent import Lemming
-from j5e.game.elements.AbstractElement import AbstractElement
+from j5e.engine.Actions import Actions
+from j5e.engine.elements.Agent import Lemming
+from j5e.engine.elements.AbstractElement import AbstractElement
 
 import json
 

@@ -1,5 +1,5 @@
-from j5e.game.level.Geometry import Ring, Coordinate, SegType, Line
-from j5e.game.elements.Agent import Lemming, Generator
+from j5e.engine.level.Geometry import Ring, Coordinate, SegType, Line
+from j5e.engine.elements.Agent import Lemming, Generator
 
 
 class Level:

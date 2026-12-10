@@ -3,8 +3,8 @@ import time
 import socket
 from threading import Thread, Event
 from time import sleep
-from j5e.game import GameEngine
-from j5e.game.level.LevelJsonifier import LevelJsonifier
+from j5e.engine import GameEngine
+from j5e.engine.level.LevelJsonifier import LevelJsonifier
 
 
 class NetworkControler(Thread):

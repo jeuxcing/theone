@@ -3,13 +3,13 @@ from multiprocessing import Event
 from os import path
 from sys import stderr
 
-from j5e.game.GameExceptions import OutOfLedsException, NextLedOnOtherSegmentException
-from j5e.game.level.Level import Level
-from j5e.game.level.LevelBuilder import LevelBuilder
-from j5e.game.elements.Element import Actions
-from j5e.game.elements.Agent import Agent, Lemming
-from j5e.game.level.Geometry import Coordinate
-from j5e.game.level.LevelJsonifier import LevelJsonifier
+from j5e.engine.GameExceptions import OutOfLedsException, NextLedOnOtherSegmentException
+from j5e.engine.level.Level import Level
+from j5e.engine.level.LevelBuilder import LevelBuilder
+from j5e.engine.elements.Element import Actions
+from j5e.engine.elements.Agent import Agent, Lemming
+from j5e.engine.level.Geometry import Coordinate
+from j5e.engine.level.LevelJsonifier import LevelJsonifier
 
 
 class GameEngine(Thread):

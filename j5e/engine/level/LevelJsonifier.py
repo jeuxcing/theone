@@ -1,5 +1,5 @@
-from j5e.game.elements.Agent import Generator, Lemming
-from j5e.game.elements.Element import Exit, Teleporter
+from j5e.engine.elements.Agent import Generator, Lemming
+from j5e.engine.elements.Element import Exit, Teleporter
 
 
 class LevelJsonifier:

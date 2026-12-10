@@ -1,7 +1,7 @@
-from j5e.game.GameEngine import GameEngine
-from j5e.game.level.Geometry import SegType, Coordinate, Direction
+from j5e.engine.GameEngine import GameEngine
+from j5e.engine.level.Geometry import SegType, Coordinate, Direction
 
-from j5e.network.NetworkControler import NetworkControler
+from j5e.control.NetworkControler import NetworkControler
 
 from signal import signal, SIGINT
 

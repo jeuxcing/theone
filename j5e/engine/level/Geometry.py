@@ -1,6 +1,6 @@
 from enum import Enum
 from abc import abstractmethod
-from j5e.game.GameExceptions import OutOfLedsException
+from j5e.engine.GameExceptions import OutOfLedsException
 
 
 class SegType(Enum):
