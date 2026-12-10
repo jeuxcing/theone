@@ -13,7 +13,7 @@ Toutes les interactions qui modifient l'état du jeu passent par là.
 | `play` | Démarre le temps dans le niveau |
 | `pause` | Arrête le temps |
 | `reset` | Supprime tous les agents : le niveau est perdu et recommence au début |
-| `status` | Le jeu renvoie l'état complet du niveau en cours (voir plus bas) |
+| `status` | Le jeu renvoie l'état complet du niveau en cours (voir plus bas). La page l'envoie à chaque connexion au panneau |
 | `rotation&<row>&<col>` | Inverse le sens de rotation de l'anneau en `row`, `col` |
 | `load_lvl&<idx>` | Passe au niveau numéro `idx` de `levels.txt` |
 | `update_socket&<port>` | Le jeu se connecte en retour sur `127.0.0.1:<port>` et y enverra ses mises à jour |

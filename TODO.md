@@ -13,7 +13,6 @@ Priorité actuelle : le serveur. Le matériel est en pause.
 - Bug: Horloge set_color 12 ne fonctionne pas
 - Les boutons Rotation et Load level plantent : le panneau envoie `rotation&row=0&col=1`, le jeu
   attend `rotation&0&1` et lève `ValueError` sur `int("row=0")`, ce qui coupe la liaison avec le panneau.
-- Une page ouverte ou rechargée pendant une pause n'affiche rien tant qu'on n'a pas cliqué sur Status.
 
 ### À faire
 
@@ -80,6 +79,7 @@ Priorité actuelle : le serveur. Le matériel est en pause.
 
 ## Fait
 
+- une page ouverte ou rechargée affiche tout de suite l'état du mur, même en pause (décembre 2026)
 - redémarrer le panneau admin pendant une partie ne casse plus le jeu (décembre 2026)
 - fin de niveau : la page efface l'ancien niveau (messages level_completed / level_failed
   qui étaient encodés deux fois) (décembre 2026)

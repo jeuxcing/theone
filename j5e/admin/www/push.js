@@ -1,26 +1,37 @@
 
-let status_update = new EventSource('/abonnementSSE');
-
 let status_observers = [];
+// Appeles a chaque (re)connexion au panneau admin
+let connection_observers = [];
 
-status_update.onmessage = function(event) {
-    const message = event.data;
-    for (let observer of status_observers) {
-        observer(message);
-    }
-    console.log("Message from server:", message);
-    // Mettre à jour l'interface utilisateur en fonction du message
-};
+let status_update = null;
 
-status_update.onerror = function(error) {
-    console.error("SSE error:", error);
+function connect_status() {
+    status_update = new EventSource('/abonnementSSE');
 
-    // Fermer la connexion SSE et tenter de la rouvrir
-    status_update.close();
-    setTimeout(function() {
-        status_update = new EventSource('/abonnementSSE');
-    }, 100);
-};
+    status_update.onopen = function() {
+        for (let observer of connection_observers) {
+            observer();
+        }
+    };
+
+    status_update.onmessage = function(event) {
+        const message = event.data;
+        for (let observer of status_observers) {
+            observer(message);
+        }
+        console.log("Message from server:", message);
+    };
+
+    status_update.onerror = function(error) {
+        console.error("SSE error:", error);
+        // Le navigateur se reconnecte tout seul, sauf si la connexion est definitivement fermee
+        if (status_update.readyState === EventSource.CLOSED) {
+            setTimeout(connect_status, 1000);
+        }
+    };
+}
+
+connect_status();
 
 // Fermer la connexion SSE lorsque la page est déchargée
 window.addEventListener('beforeunload', function() {

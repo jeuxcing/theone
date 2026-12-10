@@ -17,6 +17,13 @@ function main() {
     // Création du contrôleur
     let controller = new Controller(grid);
 
+    // A chaque (re)connexion, on redemande l'etat complet du mur : une page ouverte
+    // ou rechargee l'affiche tout de suite, meme si le jeu est en pause
+    connection_observers.push(function() {
+        grid.reset();
+        fetch("gamemsg?status");
+    });
+
     return [grid, vue_engine];
 }
 
