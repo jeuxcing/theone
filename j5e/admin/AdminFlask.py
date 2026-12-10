@@ -7,9 +7,14 @@ from time import sleep
 import time
 from queue import Queue, Full
 import uuid
+from pathlib import Path
 
 import requests
 from flask import Flask, send_from_directory, send_file, request, Response
+
+
+# Fichiers de la page web, servis quel que soit le dossier de lancement
+WWW_DIR = Path(__file__).resolve().parent / "www"
 
 
 
@@ -48,11 +53,11 @@ class ServerFlask:
         
         @self.app.route('/<path:path>')
         def send_www(path):
-            return send_from_directory('j5e/admin/www', path)
+            return send_from_directory(WWW_DIR, path)
         
         @self.app.route('/')
         def send_index():
-            return send_file('j5e/admin/www/index.html')
+            return send_file(WWW_DIR / 'index.html')
             
         @self.app.get('/gamemsg')
         def gamemsg():
