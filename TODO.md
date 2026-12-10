@@ -5,11 +5,6 @@ Priorité actuelle : le serveur. Le matériel est en pause.
 
 ## Serveur
 
-### En cours
-
-- Mise à jour de l'état des lemmings lors du play.
-  Pour l'instant on voit les cases se colorer lors du premier déplacement.
-
 ### Bugs connus
 
 - Le niveau 2 (téléporteur) plante : `GameEngine.apply_elements` traite le lemming téléporté comme
@@ -22,7 +17,6 @@ Priorité actuelle : le serveur. Le matériel est en pause.
 
 ### À faire
 
-- Ajouter l'effacement des traces
 - refacto from_coord_content / from_coord (DRY)
 - modéliser les événements (état d'un élément du jeu / actions qui démarrent ou s'arrêtent)
   -> le contrôleur (ESP) préempte l'évolution de l'état de sa vue associée mais c'est le moteur de jeu
@@ -86,6 +80,8 @@ Priorité actuelle : le serveur. Le matériel est en pause.
 
 ## Fait
 
+- Mise à jour de l'état des lemmings lors du play, effacement des traces : à chaque tour, la page
+  redessine les cases modifiées (décembre 2026)
 - On affiche pas le bon pixel lors d'un déplacement sur un anneau : LED des anneaux numérotées
   comme dans le moteur (décembre 2026)
 - restructuration du dépôt : matériel rangé dans `hardware/`, `j5e/` réorganisé, tests, docs (décembre 2026)

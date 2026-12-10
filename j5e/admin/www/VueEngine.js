@@ -9,6 +9,13 @@ class VueEngine {
         // charge le message dans un objet json
         let json = JSON.parse(msg);
 
+        // Liste des cases modifiees pendant un tour : on redessine chaque case
+        if (Array.isArray(json))
+        {
+            this.parse_modified_cells(json);
+            return;
+        }
+
         // Si le message est une action, traite l'action
         if (json.action)
         {
@@ -25,6 +32,17 @@ class VueEngine {
         {
             let element = json.agents[elem];
             this.parse_element(element);
+        }
+    }
+
+    parse_modified_cells(cells) {
+        for (let cell of cells)
+        {
+            // La case est d'abord eteinte : l'ancienne position d'un agent ne laisse pas de trace
+            this.grid.turnoff(cell.row, cell.col, cell.segtype, cell.offset);
+            // Puis on dessine son contenu, elements d'abord, agents ensuite (par-dessus)
+            for (let item of cell.content)
+                this.grid.set_color(cell.row, cell.col, cell.segtype, cell.offset, item.type.toLowerCase());
         }
     }
 

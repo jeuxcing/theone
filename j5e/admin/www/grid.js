@@ -152,10 +152,9 @@ class Grid{
         return this.ledStrips[2*row+1][2*col];
     }
 
-    set_color(row, col, type, offset, color){
-        let const_type = type;
+    get_led(row, col, type, offset){
         let led_strip;
-        switch(const_type){
+        switch(type){
             case 'COL':
                 led_strip=this.get_vertical_led_strip(row, col);
                 break;
@@ -165,7 +164,15 @@ class Grid{
                 led_strip=this.get_ring(row, col);
                 break;
         }
-        led_strip.leds[offset].set_color(color);
+        return led_strip.leds[offset];
+    }
+
+    set_color(row, col, type, offset, color){
+        this.get_led(row, col, type, offset).set_color(color);
+    }
+
+    turnoff(row, col, type, offset){
+        this.get_led(row, col, type, offset).turnoff();
     }
     
     reset(){
