@@ -5,17 +5,50 @@ One git to rule them all,
 One git to bring them all  
    and in the darkness bind them.
 
-As gently explained by the small poem, this git is now the main one and brings all the code from the others together.
+Le dépôt principal du jeu 5 : un mur de rubans LED (anneaux et segments) sur lequel des
+lemmings avancent tout seuls. Le joueur agit sur le décor (sens des anneaux, branchements...)
+pour les mener à la sortie.
 
-## Directories
+**État actuel** : on développe le serveur (moteur de jeu + panneau admin web, qui sert de simulateur
+du mur). Le matériel est en pause, voir `hardware/README.md`.
 
-* blueprints: All the files needed to 3D print and laser cut the physical parts.
-* game: Python core code for the game.
-* gateway: Arduino code that transfer messages from/to serial to/from 1-wire.
-* mix: Arduino codes to handle the mix table.
-* wall: Arduino codes to handle the wall leds.
+## Installer
 
-## Useful redirection
+Python 3.10 ou plus.
 
-* Game message protocol is described in game/README.md
-* 1-Wire message protocol is described in wall/README.md
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+```
+
+## Lancer
+
+Dans deux terminaux :
+
+```bash
+python -m j5e          # le jeu (ou : j5e-game [fichier_de_niveaux])
+python -m j5e.admin    # le panneau admin (ou : j5e-admin)
+```
+
+Puis ouvrir http://localhost:8080 : boutons Status (redemander l'état du mur), Play, Pause, Reset,
+Rotation (ligne, colonne) et Load level (numéro du niveau). `Ctrl+C` arrête chaque programme.
+
+Pour envoyer des commandes au jeu sans le panneau : `python -m j5e.tools`.
+
+## Tester
+
+```bash
+pytest
+```
+
+## Contenu
+
+| Dossier | Contenu |
+|---|---|
+| `j5e/` | Le serveur Python : moteur (`engine/`), serveur de commandes (`control/`), panneau admin (`admin/`), outils (`tools/`) |
+| `levels/` | Les niveaux en JSON et `levels.txt`, la liste des niveaux à jouer |
+| `tests/` | Tests automatiques (pytest) |
+| `docs/` | `architecture.md`, `protocol.md`, `levels-format.md`, notes de gameplay (`gameplay/`) |
+| `hardware/` | Tout le matériel, en pause : firmwares, plans, ancien code Python côté mur |
+| `TODO.md` | Ce qu'il reste à faire, bugs connus, ce qui est fait |

@@ -1,0 +1,69 @@
+# Protocoles du serveur
+
+Voir `architecture.md` pour qui parle à qui.
+
+## Commandes du jeu (TCP 127.0.0.1:65432)
+
+Le moteur (`j5e/control/NetworkControler.py`) accepte des connexions TCP et lit des commandes texte
+UTF-8. Les morceaux d'une commande sont séparés par `&`.
+Toutes les interactions qui modifient l'état du jeu passent par là.
+
+| Commande | Effet |
+|---|---|
+| `play` | Démarre le temps dans le niveau |
+| `pause` | Arrête le temps |
+| `reset` | Supprime tous les agents : le niveau est perdu et recommence au début |
+| `status` | Le jeu renvoie l'état complet du niveau en cours (voir plus bas) |
+| `rotation&<row>&<col>` | Inverse le sens de rotation de l'anneau en `row`, `col` |
+| `load_lvl&<idx>` | Passe au niveau numéro `idx` de `levels.txt` |
+| `update_socket&<port>` | Le jeu se connecte en retour sur `127.0.0.1:<port>` et y enverra ses mises à jour |
+
+Limites actuelles :
+- il n'y a pas de délimiteur entre deux commandes : le jeu lit des blocs de 1024 octets, deux
+  commandes envoyées trop vite peuvent arriver collées ;
+- le jeu n'accepte qu'une nouvelle connexion par seconde.
+
+Pour envoyer des commandes à la main : `python -m j5e.tools` (taper une commande par ligne, `quit` pour sortir).
+
+## Mises à jour du jeu vers le panneau admin (TCP, port 8087)
+
+Après `update_socket&8087`, le jeu envoie des objets JSON compacts (`LevelJsonifier`).
+
+**État complet du niveau** : à la connexion du panneau, au début de chaque niveau et en réponse à `status`.
+
+```json
+{"elements": [{"type":"Exit","remaining_lemmings":3,"coords":{"row":0,"col":0,"segtype":"ROW","offset":7}}],
+ "agents":   [{"type":"Generator","id":0,"coords":{"row":0,"col":0,"segtype":"ROW","offset":2}}]}
+```
+
+- `segtype` : `ROW`, `COL` ou `RING` (voir `levels-format.md` pour les coordonnées) ;
+- éléments : `Exit` (avec `remaining_lemmings`) et `Teleporter` (avec `coord_dest`) ;
+- agents : `Lemming` et `Generator`, chacun avec un `id` unique.
+
+**Fin de niveau** : `{"action":"level_completed"}` ou `{"action":"level_failed"}`.
+
+**Déplacement d'un agent** : l'agent avec sa nouvelle position et `"action":"move"`.
+
+```json
+{"type":"Lemming","id":3,"coords":{"row":0,"col":0,"segtype":"ROW","offset":5},"action":"move"}
+```
+
+**Fin de chaque tour** : la liste des cases modifiées pendant le tour (ancienne et nouvelle position
+de chaque agent, sorties...), chacune avec tout son contenu (`content` vide si la case est libre).
+
+```json
+[{"row":0,"col":0,"segtype":"ROW","offset":4,"content":[]},
+ {"row":0,"col":0,"segtype":"ROW","offset":5,"content":[{"type":"Lemming","id":3}]}]
+```
+
+## Panneau admin (HTTP, port 8080)
+
+`j5e/admin/AdminFlask.py`, écoute sur toutes les interfaces.
+
+| Route | Rôle |
+|---|---|
+| `GET /` et `GET /<fichier>` | La page web (`j5e/admin/www/`) |
+| `GET /gamemsg?<commande>&<clé>=<valeur>...` | Transmet `play`, `pause`, `reset`, `status`, `rotation` ou `load_lvl` au jeu, avec ses arguments sous la forme `<commande>&<clé>=<valeur>` (par exemple `rotation&row=0&col=1`) |
+| `GET /abonnementSSE` | Flux SSE : chaque mise à jour du jeu arrive dans un message `data: <json>` |
+
+Une nouvelle commande doit être ajoutée à la liste des commandes autorisées dans `AdminFlask.py`.
