@@ -80,6 +80,7 @@ Priorité actuelle : le serveur. Le matériel est en pause.
 
 ## Fait
 
+- redémarrer le panneau admin pendant une partie ne casse plus le jeu (décembre 2026)
 - fin de niveau : la page efface l'ancien niveau (messages level_completed / level_failed
   qui étaient encodés deux fois) (décembre 2026)
 - Mise à jour de l'état des lemmings lors du play, effacement des traces : à chaque tour, la page

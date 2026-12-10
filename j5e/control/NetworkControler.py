@@ -24,13 +24,14 @@ class NetworkControler(Thread):
     def send_update(self, msg: str) -> None:
         # On envoie l'update à tous les clients connectés
         # Un message par ligne : le panneau admin decoupe le flux sur les retours a la ligne
-        for socket in self.update_sockets:
+        data = (msg + "\n").encode("utf-8")
+        for sock in list(self.update_sockets):
             try:
-                socket.sendall((msg + "\n").encode("utf-8"))
-            except BrokenPipeError:
-                self.update_sockets.remove(socket)
-                self.send_update(msg)
-                break
+                sock.sendall(data)
+            except OSError:
+                # Panneau ferme ou redemarre (BrokenPipe, ConnectionReset...) : on oublie ce socket
+                self.update_sockets.remove(sock)
+                sock.close()
 
     def connect_update(self, port):
         sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)

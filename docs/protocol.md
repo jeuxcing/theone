@@ -29,6 +29,7 @@ Pour envoyer des commandes à la main : `python -m j5e.tools` (taper une command
 
 Après `update_socket&8087`, le jeu envoie des objets JSON compacts (`LevelJsonifier`),
 **un message par ligne** (terminé par `\n`).
+Si un panneau est arrêté, le jeu oublie sa liaison au premier envoi qui échoue.
 
 **État complet du niveau** : à la connexion du panneau, au début de chaque niveau et en réponse à `status`.
 
