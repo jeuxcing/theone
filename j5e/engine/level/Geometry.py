@@ -140,8 +140,8 @@ class Line(Segment):
                 delta_row = 0 if self.coord.segment_type==SegType.ROW else 1
                 delta_col = 1 if self.coord.segment_type==SegType.ROW else 0  
                 # exit the row in 23, enter the ring in 8 ( -->O )
-                # exit the col in 23, enter the ring in 11
-                dest_offset = ring_offset_entrance+ring_offset_delta
+                # exit the col in 23, enter the ring in 11 (ou 0 en tournant dans le sens horaire)
+                dest_offset = (ring_offset_entrance+ring_offset_delta) % 12
                 dest_dir = Direction.RING_CLOCKWISE if self.exit.clockwise else Direction.RING_COUNTERCLOCKWISE
                 return self.exit.coord.copy(dest_offset), dest_dir
 
