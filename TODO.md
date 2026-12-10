@@ -16,7 +16,6 @@ Priorité actuelle : le serveur. Le matériel est en pause.
   un élément (`rm_element` / `add_element`) au lieu d'un agent (`delete_agent` / `add_agent`).
   Test : `test_level_2_teleporter` (marqué « échec attendu »). Invisible en jeu tant qu'on ne gagne pas le niveau 3.
 - Bug: Horloge set_color 12 ne fonctionne pas
-- On affiche pas le bon pixel lors d'un déplacement sur un anneau.
 - Les boutons Rotation et Load level plantent : le panneau envoie `rotation&row=0&col=1`, le jeu
   attend `rotation&0&1` et lève `ValueError` sur `int("row=0")`, ce qui coupe la liaison avec le panneau.
 - Une page ouverte ou rechargée pendant une pause n'affiche rien tant qu'on n'a pas cliqué sur Status.
@@ -87,6 +86,8 @@ Priorité actuelle : le serveur. Le matériel est en pause.
 
 ## Fait
 
+- On affiche pas le bon pixel lors d'un déplacement sur un anneau : LED des anneaux numérotées
+  comme dans le moteur (décembre 2026)
 - restructuration du dépôt : matériel rangé dans `hardware/`, `j5e/` réorganisé, tests, docs (décembre 2026)
 - AdminFlask SSE : mettre en place une Queue par client (sinon un seul reçoit)
 - capturer le control C pour quitter proprement (pb de port sinon)
