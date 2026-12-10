@@ -72,6 +72,10 @@ Priorité actuelle : le serveur. Le matériel est en pause.
 
 ## Fait
 
+- segments et anneaux actifs / inactifs : c'est l'état actif qui décide des branchements (nouveau
+  format `inactive_rings` / `inactive_segments`, l'ancien est refusé). Le panneau éclaire en blanc
+  faible ce qui est actif et fait tourner une comète sur chaque anneau dans son sens de rotation ;
+  lemmings en vert (décembre 2026)
 - niveaux 1 et 2 : suppression de la coupure `[0,1,3]`, un reste de débogage (le lemming faisait
   demi-tour en arrivant sur l'anneau 0,1 par la droite). Règle : on ne coupe que des segments ou des
   anneaux entiers, voir `docs/levels-format.md` (décembre 2026)

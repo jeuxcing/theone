@@ -39,10 +39,14 @@ class VueEngine {
             this.level_menu.set_levels(json.levels);
         if (json.level_idx !== undefined)
             this.level_menu.set_current(json.level_idx);
-        // Sens de rotation des anneaux du niveau
+        // Anneaux (sens de rotation, actif ou non) et segments (actifs ou non) du niveau
         for (let ring of json.rings || [])
         {
             this.parse_ring(ring);
+        }
+        for (let segment of json.segments || [])
+        {
+            this.parse_segment(segment);
         }
     }
 
@@ -68,7 +72,11 @@ class VueEngine {
     }
 
     parse_ring(ring) {
-        this.grid.set_ring_rotation(ring.row, ring.col, ring.clockwise);
+        this.grid.update_ring(ring.row, ring.col, ring.clockwise, ring.active);
+    }
+
+    parse_segment(segment) {
+        this.grid.set_segment_active(segment.row, segment.col, segment.segtype, segment.active);
     }
 
     parse_action(json) {

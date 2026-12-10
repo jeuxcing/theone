@@ -21,10 +21,10 @@ table
 .led {
     width: 8px;
     height: 8px;
-    border: solid 1px black;
+    border: solid 1px #000;
     border-radius: 50%;
-    /* LED eteinte : sombre, comme sur le vrai mur */
-    background-color: #333;
+    /* LED eteinte : presque noire, a peine visible sur le fond du mur */
+    background-color: #222;
     margin: 1px;
 }
 
@@ -61,7 +61,7 @@ table
     border: none;
     border-radius: 50%;
     background: transparent;
-    color: #333;
+    color: #ccc;
     cursor: pointer;
 }
 
@@ -87,8 +87,8 @@ table
 }
 
 .rotation_arrow:hover:not(:disabled) {
-    color: #000;
-    background-color: rgba(255, 255, 255, 0.6);
+    color: #fff;
+    background-color: rgba(255, 255, 255, 0.15);
 }
 
 .rotation_arrow:focus-visible {
@@ -97,8 +97,8 @@ table
 
 /* Sens inconnu (pas encore recu, ou anneau hors du niveau) : fleche effacee, pas cliquable */
 .rotation_arrow.unknown {
-    color: #999;
-    opacity: 0.4;
+    color: #555;
+    opacity: 0.5;
     cursor: default;
 }
 
@@ -113,7 +113,7 @@ table
 
 .ledstrip {
     display: inline-block;
-    border : red 1px solid;
+    border : #2a2a2a 1px solid;
     padding: 0px;
 }
 
@@ -146,4 +146,11 @@ form p {
 
 #levelSelect {
     height: 28px;
+}
+
+/* Le mur : fond sombre, comme le vrai mur eteint. Une led eteinte s'y voit a peine,
+   le blanc faible des segments et anneaux actifs ressort */
+table.grid {
+    background-color: #0c0c0c;
+    border: 8px solid #0c0c0c;
 }

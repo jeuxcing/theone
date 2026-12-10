@@ -56,7 +56,9 @@ Si un panneau est arrêté, le jeu oublie sa liaison au premier envoi qui échou
 - agents : `Lemming` et `Generator`, chacun avec un `id` unique ;
 - anneaux : le sens de rotation de chaque anneau du niveau (`clockwise` : sens des aiguilles d'une
   montre) et s'il est actif ;
-- segments : chaque segment du niveau et s'il est actif (voir `levels-format.md`) ;
+- segments : chaque segment du niveau et s'il est actif (voir `levels-format.md`). Le jeu n'envoie que
+  cet état : l'éclairage qui en découle (blanc faible sur ce qui est actif, comète qui tourne sur les
+  anneaux) est choisi par chaque affichage (`j5e/admin/www/Ambiance.js` pour le panneau) ;
 - `level_idx` : numéro du niveau en cours dans `levels`, la liste des niveaux de `levels.txt`
   (à passer à `load_lvl&idx=`).
 

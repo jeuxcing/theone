@@ -6,6 +6,10 @@ function main() {
     root.appendChild(d);
     let grid = new Grid(d);
 
+    // Eclairage de fond : segments et anneaux actifs, comete qui tourne sur les anneaux
+    let ambiance = new Ambiance(grid);
+    ambiance.start();
+
     // Liste deroulante des niveaux
     let level_menu = new LevelMenu(document.getElementById("levelSelect"));
 

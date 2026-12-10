@@ -1,17 +1,23 @@
 class Led
 {
+    // Deux couches : le fond (eclairage d'ambiance, gere par Ambiance) et le contenu (elements du jeu).
+    // La led montre le contenu s'il y en a un, sinon le fond.
     constructor(div){
         this.div = div;
         div.classList.add("led");
-        //this.set_color(0, 200, 0);
-        this.turnoff();
+        this.ambient = 0;
+        this.content = null;
+        this.css = undefined;
+        this.render();
     }
 
     turnoff()
     {
-        this.div.style.backgroundColor = null;
+        // Efface le contenu : le fond reapparait
+        this.content = null;
+        this.render();
     }
-    
+
     set_color(color)
     {
         this.set_color_rgb(...color_map[color]);
@@ -19,41 +25,70 @@ class Led
 
     set_color_rgb(r, g, b)
     {
-        this.div.style.backgroundColor = "rgb("+r+", "+g+", "+b+")";
+        this.content = [r, g, b];
+        this.render();
+    }
+
+    set_ambient(level)
+    {
+        // level : luminosite du blanc de fond, de 0 (eteint) a 1
+        if (level === this.ambient)
+            return;
+        this.ambient = level;
+        this.render();
+    }
+
+    render()
+    {
+        let css = null;
+        if (this.content)
+            css = "rgb(" + this.content.join(", ") + ")";
+        else if (this.ambient > 0) {
+            let v = Math.round(255 * this.ambient);
+            css = "rgb(" + v + ", " + v + ", " + v + ")";
+        }
+        // On ne touche au DOM que si la couleur change (l'ambiance est redessinee souvent)
+        if (css !== this.css) {
+            this.css = css;
+            this.div.style.backgroundColor = css;
+        }
     }
 }
 
-class HorizontalLedStrip {
-    constructor(div){
+class LedStrip {
+    // Base commune des segments et des anneaux : des leds, et un etat actif / inactif
+    // (envoye par le jeu ; inactif tant qu'on ne le connait pas)
+    constructor(div, nb_leds){
         this.div = div;
+        div.classList.add("ledstrip");
+        this.leds = [];
+        for (let i=0 ; i<nb_leds ; i++){
+            let led_div = document.createElement("div");
+            this.div.appendChild(led_div);
+            this.leds.push(new Led(led_div));
+        }
+        this.set_active(false);
+    }
+
+    set_active(active){
+        this.active = active;
+        this.div.classList.toggle("inactive", !active);
+    }
+}
+
+class HorizontalLedStrip extends LedStrip {
+    constructor(div){
+        super(div, 24);
         div.classList.add("horizontal_ledstrip");
-        div.classList.add("ledstrip");
-
-        // Ajoute les leds
-        this.leds = [];
-        for (let i=0 ; i<24 ; i++){
-            let led_div = document.createElement("div");
-            this.div.appendChild(led_div);
-            this.leds.push(new Led(led_div));
-        }
     }
-} 
+}
 
-class VerticalLedStrip {
+class VerticalLedStrip extends LedStrip {
     constructor(div){
-        this.div = div;
+        super(div, 24);
         div.classList.add("vertical_ledstrip");
-        div.classList.add("ledstrip");
-
-        // Ajoute les leds
-        this.leds = [];
-        for (let i=0 ; i<24 ; i++){
-            let led_div = document.createElement("div");
-            this.div.appendChild(led_div);
-            this.leds.push(new Led(led_div));
-        }
     }
-} 
+}
 
 class RotationArrow {
     // Fleche circulaire au centre d'un anneau : montre le sens de rotation et sert de bouton
@@ -108,10 +143,18 @@ class RotationArrow {
 
     set_unknown(){
         // Sens pas encore recu du jeu, ou anneau hors du niveau en cours
+        this.set_disabled("Sens de rotation inconnu");
+    }
+
+    set_inactive(){
+        this.set_disabled("Anneau inactif");
+    }
+
+    set_disabled(title){
         this.button.disabled = true;
         this.button.classList.add("unknown");
         this.button.classList.remove("counterclockwise");
-        this.button.title = "Sens de rotation inconnu";
+        this.button.title = title;
     }
 
     on_click(callback){
@@ -119,25 +162,19 @@ class RotationArrow {
     }
 }
 
-class RingLedStrip {
+class RingLedStrip extends LedStrip {
     constructor(div, row, col){
-        this.div = div;
+        super(div, 12);
+        div.classList.add("ring_ledstrip");
         this.row = row;
         this.col = col;
-        div.classList.add("ring_ledstrip");
-        div.classList.add("ledstrip");
+        this.clockwise = true;
 
         // Les leds sont placees comme les heures d'une horloge, decalees d'une demi-heure :
         // la led 0 est a midi et demi, puis on tourne dans le sens des aiguilles d'une montre
         // (meme numerotation que le moteur, voir docs/levels-format.md).
         // Les segments se branchent donc entre deux leds, a 12h, 3h, 6h et 9h.
-        this.leds = [];
-        for (let i=0 ; i<12 ; i++){
-            let led_div = document.createElement("div");
-            led_div.style.setProperty("--angle", ((i + 0.5) * 30) + "deg");
-            this.div.appendChild(led_div);
-            this.leds.push(new Led(led_div));
-        }
+        this.leds.forEach((led, i) => led.div.style.setProperty("--angle", ((i + 0.5) * 30) + "deg"));
 
         // Au centre, la fleche du sens de rotation
         let button = document.createElement("button");
@@ -145,8 +182,13 @@ class RingLedStrip {
         this.arrow = new RotationArrow(button);
     }
 
-    set_clockwise(clockwise){
-        this.arrow.set_clockwise(clockwise);
+    update(clockwise, active){
+        this.clockwise = clockwise;
+        this.set_active(active);
+        if (active)
+            this.arrow.set_clockwise(clockwise);
+        else
+            this.arrow.set_inactive();
     }
 }
 
@@ -173,6 +215,9 @@ class Grid{
         for (let i=0 ; i<this.ledStrips.length ; i++)
             this.ledStrips[i] = new Array(size*2-1);
 
+        // Segments (horizontaux et verticaux), dans l'ordre de creation
+        this.segments = [];
+
         // Creation des ledstrips horizontaux (1 ligne sur 2)
         for (let row=0 ; row<size*2-1 ; row+=2){
             this.ledStrips[row] = [];
@@ -181,6 +226,7 @@ class Grid{
                 let ledStrip_div = document.createElement("div");
                 td.appendChild(ledStrip_div);
                 this.ledStrips[row][col] = new HorizontalLedStrip(ledStrip_div);
+                this.segments.push(this.ledStrips[row][col]);
             }
         }
 
@@ -191,6 +237,7 @@ class Grid{
                 let ledStrip_div = document.createElement("div");
                 td.appendChild(ledStrip_div);
                 this.ledStrips[row][col] = new VerticalLedStrip(ledStrip_div);
+                this.segments.push(this.ledStrips[row][col]);
             }
         }
 
@@ -225,19 +272,19 @@ class Grid{
         return this.ledStrips[2*row+1][2*col];
     }
 
-    get_led(row, col, type, offset){
-        let led_strip;
+    get_led_strip(row, col, type){
         switch(type){
             case 'COL':
-                led_strip=this.get_vertical_led_strip(row, col);
-                break;
-            case 'ROW':led_strip=this.get_horizontal_led_strip(row, col);
-                break;
+                return this.get_vertical_led_strip(row, col);
+            case 'ROW':
+                return this.get_horizontal_led_strip(row, col);
             case 'RING':
-                led_strip=this.get_ring(row, col);
-                break;
+                return this.get_ring(row, col);
         }
-        return led_strip.leds[offset];
+    }
+
+    get_led(row, col, type, offset){
+        return this.get_led_strip(row, col, type).leds[offset];
     }
 
     set_color(row, col, type, offset, color){
@@ -248,25 +295,30 @@ class Grid{
         this.get_led(row, col, type, offset).turnoff();
     }
 
-    set_ring_rotation(row, col, clockwise){
-        this.get_ring(row, col).set_clockwise(clockwise);
+    update_ring(row, col, clockwise, active){
+        this.get_ring(row, col).update(clockwise, active);
+    }
+
+    set_segment_active(row, col, type, active){
+        this.get_led_strip(row, col, type).set_active(active);
     }
 
     reset(){
-        for (let row=0 ; row<this.ledStrips.length ; row++)
-            for (let col=0 ; col<this.ledStrips[row].length ; col++)
-                if (this.ledStrips[row][col])
-                    this.ledStrips[row][col].leds.forEach(led => led.turnoff());
-        // Le sens des anneaux sera renvoye par le jeu avec l'etat du niveau
+        // Efface le contenu de toutes les leds. Les segments et anneaux redeviennent inconnus
+        // (eteints) : le jeu les renvoie avec l'etat du niveau
+        for (let strip of [...this.segments, ...this.rings]) {
+            strip.leds.forEach(led => led.turnoff());
+            strip.set_active(false);
+        }
         this.rings.forEach(ring => ring.arrow.set_unknown());
     }
    
 }
 
 color_map = {
-    "exit": [0, 0, 255],
+    "exit": [40, 130, 255],  // bleu clair : le bleu pur se voit mal sur le fond sombre du mur
     "empty": [0, 0, 0],
-    "lemming":[255,255,255],
+    "lemming":[0, 220, 0],  // vert, comme les cheveux des lemmings
     "generator":[255,0,255],
     "teleporter":[255,255,0]
 }
