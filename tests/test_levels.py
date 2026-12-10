@@ -61,11 +61,8 @@ def test_level_3_needs_ring_rotation():
     assert play_level(name, rotations=[(0, 1)]).is_won()
 
 
-@pytest.mark.xfail(strict=True, raises=ValueError,
-                   reason="bug connu : GameEngine.apply_elements traite le lemming teleporte "
-                          "comme un element (rm_element) au lieu d'un agent (delete_agent)")
 def test_level_2_teleporter():
-    play_level("level_2_teleporter.json")
+    assert play_level("level_2_teleporter.json").is_won()
 
 
 def test_jsonifier_describes_level_for_admin_panel():

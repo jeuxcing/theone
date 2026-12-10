@@ -7,9 +7,6 @@ Priorité actuelle : le serveur. Le matériel est en pause.
 
 ### Bugs connus
 
-- Le niveau 2 (téléporteur) plante : `GameEngine.apply_elements` traite le lemming téléporté comme
-  un élément (`rm_element` / `add_element`) au lieu d'un agent (`delete_agent` / `add_agent`).
-  Test : `test_level_2_teleporter` (marqué « échec attendu »). Invisible en jeu tant qu'on ne gagne pas le niveau 3.
 - Bug: Horloge set_color 12 ne fonctionne pas
 
 ### À faire
@@ -75,6 +72,7 @@ Priorité actuelle : le serveur. Le matériel est en pause.
 
 ## Fait
 
+- le niveau 2 (téléporteur) ne plante plus : le lemming téléporté est traité comme un agent (décembre 2026)
 - lancer un niveau choisi et changer la rotation depuis la page : boutons Load level et Rotation,
   le jeu lit leurs arguments nommés (décembre 2026)
 - une page ouverte ou rechargée affiche tout de suite l'état du mur, même en pause (décembre 2026)

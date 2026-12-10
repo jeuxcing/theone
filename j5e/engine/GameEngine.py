@@ -171,9 +171,10 @@ class GameEngine(Thread):
                     self.current_level.delete_agent(agent)
                     self.current_level.remaining_to_win -= 1
                 case Actions.TELEPORT:
-                    self.current_level.rm_element(agent)
+                    # Le lemming est un agent, pas un element du niveau
+                    self.current_level.delete_agent(agent)
                     agent.coord = el.coord_dest
-                    self.current_level.add_element(agent)
+                    self.current_level.add_agent(agent)
                     print(agent.name," téléporté en ", agent.coord)
                     new_elements = self.current_level.get_elements(agent.coord)
                     modified_coords.update(self.apply_elements(agent, new_elements))
