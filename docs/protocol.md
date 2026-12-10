@@ -66,6 +66,6 @@ de chaque agent, sorties...), chacune avec tout son contenu (`content` vide si l
 |---|---|
 | `GET /` et `GET /<fichier>` | La page web (`j5e/admin/www/`) |
 | `GET /gamemsg?<commande>&<clé>=<valeur>...` | Transmet `play`, `pause`, `reset`, `status`, `rotation` ou `load_lvl` au jeu, avec ses arguments sous la forme `<commande>&<clé>=<valeur>` (par exemple `rotation&row=0&col=1`) |
-| `GET /abonnementSSE` | Flux SSE : chaque mise à jour du jeu arrive dans un message `data: <json>` |
+| `GET /abonnementSSE` | Flux SSE : un commentaire `: connecte` dès l'ouverture, puis chaque mise à jour du jeu dans un message `data: <json>`, et un commentaire `: keepalive` toutes les 15 s sans message. Une page ne reçoit que les messages envoyés après sa connexion |
 
 Une nouvelle commande doit être ajoutée à la liste des commandes autorisées dans `AdminFlask.py`.

@@ -1,11 +1,11 @@
 from select import select
 import socket
 
-from threading import Thread
+from threading import Thread, Lock
 import multiprocessing
 from time import sleep
 import time
-from queue import Queue, Full
+from queue import Queue, Full, Empty
 import uuid
 from pathlib import Path
 
@@ -23,11 +23,17 @@ class ServerFlask:
     def __init__(self, port=8080):
         self.port = port
         self.app = Flask('Flask server')
-        self.clients = []
-        self.msgs_to_webclients = Queue()
+        # Une boite de messages par navigateur connecte
         self.client_msg_queues = {}
-        self.game_connect = ConnectionToGame(self.msgs_to_webclients)
+        self.clients_lock = Lock()
+        self.game_connect = ConnectionToGame(self.broadcast)
         self.game_connect.start()
+
+    def broadcast(self, msg):
+        """Distribue un message du jeu a tous les navigateurs connectes."""
+        with self.clients_lock:
+            for client_queue in self.client_msg_queues.values():
+                client_queue.put_nowait(msg)
 
     def start(self):
         self.init()
@@ -76,33 +82,26 @@ class ServerFlask:
         def gameUpdate():
             print("SSE request received")
             client = str(uuid.uuid4())
-            # Ajouter la boite de message du client
-            self.clients.append(client)
-            self.client_msg_queues[client] = Queue()
+            client_queue = Queue()
+            with self.clients_lock:
+                self.client_msg_queues[client] = client_queue
 
             def event_handler():
-                nonlocal client
-
                 try:
+                    # Commentaire SSE (ignore par le navigateur) envoye tout de suite :
+                    # la connexion s'ouvre sans attendre un message du jeu (onopen cote page)
+                    yield ": connecte\n\n"
                     while True:
-                        if not self.msgs_to_webclients.empty():
-                            # Récupérer le message général en attente
-                            msg = self.msgs_to_webclients.get()
-                            # Ajouter ce message dans toutes les boites des clients
-                            for client_name in self.clients:
-                                self.client_msg_queues[client_name].put_nowait(msg)
-
-                        # Traiter le premier message de ma boite client
-                        if not self.client_msg_queues[client].empty():
-                            msg = self.client_msg_queues[client].get()
-                            msg = f"data: {msg}\n\n"
-                            # print("MESSAGE", msg)
-                            yield msg
-
-                        time.sleep(.01)
-                except GeneratorExit:
-                    self.clients.remove(client)
-                    self.client_msg_queues.pop(client, None)
+                        try:
+                            msg = client_queue.get(timeout=15)
+                        except Empty:
+                            # Permet aussi de detecter une page fermee quand le jeu n'envoie rien
+                            yield ": keepalive\n\n"
+                            continue
+                        yield f"data: {msg}\n\n"
+                finally:
+                    with self.clients_lock:
+                        self.client_msg_queues.pop(client, None)
 
             # return Response(stream_with_context(event_stream()), content_type='text/event-stream')
             return Response(event_handler(), mimetype='text/event-stream')
@@ -110,7 +109,7 @@ class ServerFlask:
         
         
 class ConnectionToGame(Thread):
-    def __init__(self, msg_queue, ip="127.0.0.1", port=65432):
+    def __init__(self, on_message, ip="127.0.0.1", port=65432):
         Thread.__init__(self)
         self.ip = ip
         self.port = port
@@ -118,7 +117,7 @@ class ConnectionToGame(Thread):
         self.stopped = False
         self.from_game = None
         self.update_port = 8087
-        self.msg_queue = msg_queue
+        self.on_message = on_message
 
     def send_msg(self, msg):
         self.letterbox.append(msg)
@@ -162,7 +161,7 @@ class ConnectionToGame(Thread):
                     print("Connecté au serveur")
                     
                     # Création d'une connexion retour
-                    self.from_game = ConnectionFromGame(self.update_port, self.msg_queue)
+                    self.from_game = ConnectionFromGame(self.update_port, self.on_message)
                     self.from_game.start()
                     sleep(.05)
                     s.sendall(f"update_socket&{self.update_port}".encode("utf-8"))
@@ -190,12 +189,12 @@ class ConnectionToGame(Thread):
 
 class ConnectionFromGame(Thread):
 
-    def __init__(self, port, msg_queue):
+    def __init__(self, port, on_message):
         Thread.__init__(self)
         self.socket = None
         self.stopped = False
         self.port = port
-        self.msg_queue = msg_queue
+        self.on_message = on_message
         # Debut de message recu mais pas encore termine par un retour a la ligne
         self.pending = ""
 
@@ -239,5 +238,5 @@ class ConnectionFromGame(Thread):
         *messages, self.pending = self.pending.split("\n")
         for msg in messages:
             if msg:
-                self.msg_queue.put_nowait(msg)
+                self.on_message(msg)
 
