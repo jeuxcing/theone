@@ -97,7 +97,9 @@ class ClientThread(Thread):
 
     def parse_cmd(self, cmd: str) -> None:
         cmd = cmd.strip().split('&')
-        
+        # Arguments nommes, comme les envoie le panneau admin : rotation&row=0&col=1
+        args = dict(arg.split('=', 1) for arg in cmd[1:] if '=' in arg)
+
         match cmd[0]:
             case "status":
                 txt = LevelJsonifier.from_level(self.game.current_level)
@@ -113,10 +115,9 @@ class ClientThread(Thread):
             case  "reset":
                 self.game.suicide_agents()
             case "rotation":
-                row, col = cmd[1:]
-                self.game.change_ring_rotation(int(row), int(col))
+                self.game.change_ring_rotation(int(args["row"]), int(args["col"]))
             case "load_lvl":
-                self.game.set_current_lvl(int(cmd[1]))
+                self.game.set_current_lvl(int(args["idx"]))
             case _:
                 print(f"Commande inconnue: {cmd[0]}")
             # /!\ pour ajouter une commande, penser à l'ajouter aux commandes autorisées dans AdminFlask 
@@ -134,7 +135,11 @@ class ClientThread(Thread):
                     break
                 else:
                     msg = bytes.decode(data, 'utf-8')
-                    self.parse_cmd(msg)
+                    try:
+                        self.parse_cmd(msg)
+                    except (KeyError, ValueError, IndexError) as e:
+                        # Commande mal formee : on l'ignore sans couper la liaison
+                        print(f"Commande invalide: {msg!r} ({e!r})")
             except socket.timeout:
                 continue
             except OSError:

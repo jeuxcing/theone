@@ -3,7 +3,7 @@ import socket
 
 import pytest
 
-from j5e.control.NetworkControler import NetworkControler
+from j5e.control.NetworkControler import ClientThread, NetworkControler
 
 
 class DeadSocket:
@@ -38,3 +38,29 @@ def test_dead_admin_panel_is_forgotten(error):
     assert alive_panel_side.recv(100) == b"{}\n{}\n{}\n"
     alive_game_side.close()
     alive_panel_side.close()
+
+
+class RecordingGame:
+    """Faux moteur : garde les appels recus."""
+
+    def __init__(self):
+        self.calls = []
+
+    def change_ring_rotation(self, row, col):
+        self.calls.append(("rotation", row, col))
+
+    def set_current_lvl(self, idx):
+        self.calls.append(("load_lvl", idx))
+
+
+@pytest.mark.parametrize("cmd, call", [
+    ("rotation&row=0&col=1", ("rotation", 0, 1)),
+    ("load_lvl&idx=2", ("load_lvl", 2)),
+])
+def test_commands_from_admin_panel(cmd, call):
+    # Les commandes telles que les envoient les boutons de la page
+    game = RecordingGame()
+    a, b = socket.socketpair()
+    with a, b:
+        ClientThread(a, game, None).parse_cmd(cmd)
+    assert game.calls == [call]
