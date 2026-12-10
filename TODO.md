@@ -80,6 +80,8 @@ Priorité actuelle : le serveur. Le matériel est en pause.
 
 ## Fait
 
+- fin de niveau : la page efface l'ancien niveau (messages level_completed / level_failed
+  qui étaient encodés deux fois) (décembre 2026)
 - Mise à jour de l'état des lemmings lors du play, effacement des traces : à chaque tour, la page
   redessine les cases modifiées (décembre 2026)
 - On affiche pas le bon pixel lors d'un déplacement sur un anneau : LED des anneaux numérotées

@@ -75,3 +75,26 @@ def test_jsonifier_describes_level_for_admin_panel():
     assert data["elements"][0]["type"] == "Exit"
     assert data["agents"][0]["type"] == "Generator"
     assert data["agents"][0]["coords"] == {"row": 0, "col": 0, "segtype": "ROW", "offset": 2}
+
+
+class RecordingController:
+    """Garde tout ce que le moteur envoie, pour verifier les messages."""
+
+    def __init__(self):
+        self.messages = []
+
+    def notify(self, notified_object=None):
+        self.messages.append(notified_object)
+
+
+def test_end_of_level_messages_are_objects():
+    # Le controleur les encode en JSON : une chaine serait encodee deux fois
+    engine = GameEngine()
+    controller = RecordingController()
+    engine.set_ctrl(controller)
+    engine.load_levels(LEVELS_FILE)
+    engine.levels = [engine.levels[0]]  # niveau 4, gagne sans intervention
+    engine.pause = lambda: None  # le niveau demarre sans attendre play
+    engine.play()
+    engine.run()
+    assert {"action": "level_completed"} in controller.messages

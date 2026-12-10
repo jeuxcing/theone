@@ -67,9 +67,9 @@ class GameEngine(Thread):
             if self.current_level.is_won():
                 self.current_level_idx += 1
                 print("Niveau complété :o\n")
-                self.controller.notify('{"action":"level_completed"}')
+                self.controller.notify({"action": "level_completed"})
             else:
-                self.controller.notify('{"action":"level_failed"}')
+                self.controller.notify({"action": "level_failed"})
                 print("Gros Nul ! RECOMMENCE §§ \n")
         print("Game Over")
         
