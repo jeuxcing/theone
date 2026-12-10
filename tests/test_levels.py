@@ -1,0 +1,77 @@
+"""Tests du moteur : chargement des niveaux et parties simulees, sans reseau ni threads."""
+from pathlib import Path
+
+import pytest
+
+from j5e.engine.GameEngine import GameEngine
+from j5e.engine.level.LevelJsonifier import LevelJsonifier
+
+LEVELS_FILE = Path(__file__).resolve().parent.parent / "levels" / "levels.txt"
+MAX_TURNS = 300
+
+
+class SilentController:
+    """Remplace le serveur de commandes : le moteur l'appelle a chaque changement."""
+
+    def notify(self, notified_object=None):
+        pass
+
+
+def make_engine():
+    engine = GameEngine()
+    engine.set_ctrl(SilentController())
+    engine.load_levels(LEVELS_FILE)
+    return engine
+
+
+def play_level(name, rotations=()):
+    """Joue le niveau `name` tour par tour, apres avoir inverse les anneaux `rotations`."""
+    engine = make_engine()
+    level = next(lvl for lvl in engine.levels if lvl.name == name)
+    engine.current_level = level.copy()
+    for row, col in rotations:
+        engine.change_ring_rotation(row, col)
+    for _ in range(MAX_TURNS):
+        if engine.current_level.is_over():
+            break
+        engine.trigger_agents()
+    return engine.current_level
+
+
+def test_all_levels_load():
+    engine = make_engine()
+    names = [line.strip() for line in LEVELS_FILE.read_text().splitlines() if line.strip()]
+    assert [lvl.name for lvl in engine.levels] == names
+    assert engine.current_level_idx == 0
+
+
+def test_level_1_two_lemmings_won():
+    assert play_level("level_1_two_lemmings_1_exit.json").is_won()
+
+
+def test_level_4_generator_won():
+    assert play_level("level_4_generateur_3_lemmings_fast_forward.json").is_won()
+
+
+def test_level_3_needs_ring_rotation():
+    name = "level_3_carre_rotation_0_1_victorieuse.json"
+    # Sans intervention, le lemming tourne en rond
+    assert not play_level(name).is_over()
+    # En inversant l'anneau (0, 1), il atteint la sortie
+    assert play_level(name, rotations=[(0, 1)]).is_won()
+
+
+@pytest.mark.xfail(strict=True, raises=ValueError,
+                   reason="bug connu : GameEngine.apply_elements traite le lemming teleporte "
+                          "comme un element (rm_element) au lieu d'un agent (delete_agent)")
+def test_level_2_teleporter():
+    play_level("level_2_teleporter.json")
+
+
+def test_jsonifier_describes_level_for_admin_panel():
+    engine = make_engine()
+    data = LevelJsonifier.from_level(engine.levels[0])
+    assert set(data) == {"elements", "agents"}
+    assert data["elements"][0]["type"] == "Exit"
+    assert data["agents"][0]["type"] == "Generator"
+    assert data["agents"][0]["coords"] == {"row": 0, "col": 0, "segtype": "ROW", "offset": 2}
