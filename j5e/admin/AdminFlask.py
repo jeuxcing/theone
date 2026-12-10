@@ -196,6 +196,8 @@ class ConnectionFromGame(Thread):
         self.stopped = False
         self.port = port
         self.msg_queue = msg_queue
+        # Debut de message recu mais pas encore termine par un retour a la ligne
+        self.pending = ""
 
     def stop(self):
         self.stopped = True
@@ -231,7 +233,11 @@ class ConnectionFromGame(Thread):
                     continue
                 
 
-    def parse_msg(self, msg):
-        self.msg_queue.put_nowait(msg)
-        # print("reçu", msg)
+    def parse_msg(self, data):
+        # Le flux TCP peut couper ou coller les messages : on les reconstitue ligne par ligne
+        self.pending += data
+        *messages, self.pending = self.pending.split("\n")
+        for msg in messages:
+            if msg:
+                self.msg_queue.put_nowait(msg)
 

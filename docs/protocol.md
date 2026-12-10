@@ -27,7 +27,8 @@ Pour envoyer des commandes à la main : `python -m j5e.tools` (taper une command
 
 ## Mises à jour du jeu vers le panneau admin (TCP, port 8087)
 
-Après `update_socket&8087`, le jeu envoie des objets JSON compacts (`LevelJsonifier`).
+Après `update_socket&8087`, le jeu envoie des objets JSON compacts (`LevelJsonifier`),
+**un message par ligne** (terminé par `\n`).
 
 **État complet du niveau** : à la connexion du panneau, au début de chaque niveau et en réponse à `status`.
 

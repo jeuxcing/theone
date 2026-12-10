@@ -23,9 +23,10 @@ class NetworkControler(Thread):
     # msg : chaine de caractères
     def send_update(self, msg: str) -> None:
         # On envoie l'update à tous les clients connectés
+        # Un message par ligne : le panneau admin decoupe le flux sur les retours a la ligne
         for socket in self.update_sockets:
             try:
-                socket.sendall(msg.encode("utf-8"))
+                socket.sendall((msg + "\n").encode("utf-8"))
             except BrokenPipeError:
                 self.update_sockets.remove(socket)
                 self.send_update(msg)
